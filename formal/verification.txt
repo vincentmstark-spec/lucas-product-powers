@@ -1,0 +1,10 @@
+Proof.lean SHA256 3567c112e5998ab14de3afcd8ea55a28a6c08a669edd56adfe3a0388bc42d94b
+Pinned Left to Solve statement reconstructed exactly 622753f53ed779d1b9e4431a788186214ab89e1f947ee4e34d3887e2a300364c
+Verified library source and build configuration 4bed305bd6c6483ccb9302893305b21e50e759c0 811 files
+Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+Compiling from source in an empty build directory
+'OMA.S_mo_485037.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Proof
+All new declarations passed kernel replay
+replaying Proof
+Additional replay with leanchecker-paranoid passed

@@ -16,9 +16,15 @@ For the Lucas sequence beginning with 2, 1, the paper proves that the only perfe
 
 The contribution of this paper concerns arbitrary pairs of Lucas indices at **odd prime exponents**. A valuation argument for shared primes forces most of the logarithm of the larger term to come from prime factors of multiplicity at least three. The spectral inequality gives a smaller upper bound.
 
-## Verification scope
+## Complete Lean verification
 
-The three Lean files prove the following result in the namespace `LucasSpectral`.
+[Proof.lean](formal/Proof.lean) proves **both** classifications from the original question. It includes the square cases, both finite computations, all large indices, and witnesses for all four values. [Verification instructions and proof guide](formal/README.md) · [Build and replay log](formal/verification.txt)
+
+The December 20 v1.0.0 preprint is preserved as originally released. This subsequent formal supplement fills in the results the paper cites and verifies the finite cases within Lean. Its final theorem is `OMA.S_mo_485037.main`. Its only axiom dependencies are `propext`, `Classical.choice`, and `Quot.sound`. The [Left to Solve statement](https://lefttosolve.com/p/mo-485037) is a pair of equalities of sets of product values.
+
+## Original preprint verification
+
+The three original root-level Lean files prove the following result in the namespace `LucasSpectral`.
 
 ```lean
 theorem no_large_odd_power (m n a q : ℕ) (hmn : m < n) (hn : 1100 ≤ n)
@@ -28,9 +34,9 @@ theorem no_large_odd_power (m n a q : ℕ) (hmn : m < n) (hn : 1100 ≤ n)
 
 [LucasSpectral.lean](LucasSpectral.lean) applies the hexagonal comparison. [LucasArithmetic.lean](LucasArithmetic.lean) establishes the valuation estimates. [LucasProduct.lean](LucasProduct.lean) completes the comparison. The [build and replay record](verification.txt) lists the Lean version, file hashes and axiom dependencies. Both Lean replay programs checked the three new modules against imported environments. The external library has its own authors and dependencies.
 
-The finite computation, the classical square argument and the Fibonacci result are outside this Lean theorem. The paper supplies the mathematical argument for the full classification. This version has not been peer reviewed.
+The original three files cover the large-index Lucas argument. The [complete proof](formal/Proof.lean) now also establishes the finite cases, squares and the Fibonacci result. This work has not been peer reviewed.
 
-### Reproducing the Lean proof
+### Reproducing the original large-index argument
 
 On Linux with Git, Elan, Python 3 and the usual Lean build prerequisites, run these commands from the repository root. The pinned dependency checkout and Mathlib cache require network access and several GB of disk.
 
