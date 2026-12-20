@@ -1,0 +1,364 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.94in,bottom=.98in,headheight=14pt,headsep=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,lmodern}
+\definecolor{sea}{HTML}{005F59}
+\definecolor{ink}{HTML}{14272E}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,pdftitle={Perfect powers among products of two Lucas numbers},pdfauthor={Vincent M. Stark}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2.5em}
+\makeatletter
+\def\ps@notes{\def\@oddhead{\color{sea}\small\sffamily VINCENT M. STARK\hfill PERFECT POWERS IN LUCAS PRODUCTS}
+\let\@evenhead\@oddhead
+\def\@oddfoot{\color{sea}\small\sffamily PREPRINT\quad / \quad VERSION 1\hfill\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{notes}
+\raggedbottom
+\newcommand{\hd}[1]{\par\addvspace{7pt}{\color{sea}\large\bfseries #1}\par\nobreak}
+\newcommand{\subhd}[1]{\par\addvspace{4pt}{\bfseries #1}\par\nobreak}
+\newcommand{\vQ}{\overline{\mathbb Q}}
+\newcommand{\vp}{v_p}
+\newcommand{\qedsymbolx}{\hfill$\square$}
+\newcommand{\source}[2]{\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Beal/#1.lean}{#2}}
+\newcommand{\release}[1]{\href{https://github.com/vincentmstark-spec/lucas-product-powers/releases/tag/v1.0.0}{#1}}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{Result and context}{intro}
+\begin{center}
+{\LARGE\bfseries Perfect powers among products\\[3pt] of two Lucas numbers\par}
+\vspace{4pt}
+{\large Vincent M. Stark\par}
+{\small 20 December 2026 \quad $\cdot$ \quad \release{Version 1}}
+\end{center}
+
+\textbf{Abstract.}
+For $0\le m<n$, the only perfect powers of the form $L_mL_n$ are $4,8,36$.
+At an odd prime dividing both factors but neither index, the two valuations agree.
+For an odd prime exponent, this forces nearly all the logarithmic mass of $L_n$
+to come from prime divisors of multiplicity at least three. Applying the
+hexagonal spectral height inequality to both signs of a square root of a
+quadratic unit yields a contrary bound for $n\ge1100$. The large-index exclusion is formalized
+in Lean. An exact computation treats the small indices. Classical results
+give the squares and the corresponding assertion for Fibonacci products.
+
+\hd{1. The classification}
+Let $L_0=2$, $L_1=1$, $F_0=0$, $F_1=1$, with both sequences satisfying
+$X_{i+2}=X_{i+1}+X_i$. Write $\mathcal P=\{b^e:b,e\in\mathbb Z,\ b,e\ge2\}$.
+
+\textbf{Theorem.} For $0\le m<n$, one has $L_mL_n\in\mathcal P$ exactly for
+\[
+ (m,n,L_mL_n)=(0,3,8),\quad(1,3,4),\quad(0,6,36).
+\]
+For $2<m<n$, the only Fibonacci product $F_mF_n\in\mathcal P$ is
+$F_3F_6=16$.
+
+The two assertions answer \href{https://mathoverflow.net/questions/485037}{Sun's question [1]}.
+The Fibonacci assertion is already Theorem 3 of Bugeaud, Luca, Mignotte
+and Siksek [2]. The Lucas square case follows from the results in [3,4].
+The contribution here is the argument for Lucas products at odd prime
+exponents with unrestricted distinct indices.
+
+The use of opposite signs is motivated by Pineda Montoya [5, \S3.12] and his accompanying Lean development.
+Related results on powerful individual terms are discussed in [5, \S4]
+and [6, Corollary 3.3]. For a product, prime divisors of multiplicity one
+in a single term can also occur in its partner. Section 2 controls this overlap. Sections 3 and 4 use the hexagonal comparison in OpenAI's
+Lean development [7] to close the resulting inequality. The final section
+treats the remaining cases.
+
+{\small\textit{Verification and authorship.} The \release{companion archive} contains
+the Lean source and finite checks. OpenAI Codex developed the argument,
+wrote the code and drafted this paper under the author's direction.
+This AI-assisted preprint has not undergone peer review.}
+
+\clearpage
+\pdfbookmark[1]{The lower bound}{lower}
+\hd{2. A lower bound from the product condition}
+
+Set $\alpha=(1+\sqrt5)/2$, $\beta=(1-\sqrt5)/2$ and $u=\alpha/\beta$.
+Thus $\alpha\beta=-1$ and $L_i=\alpha^i+\beta^i$. Both roots are algebraic
+units. Throughout, $\log$ denotes the natural logarithm and the valuation
+$v_p$ at any chosen embedding into $\overline{\mathbb Q}_p$ is normalized by
+$v_p(p)=1$. For the larger index $n$, put
+\[
+ e_p=v_p(L_n),\qquad
+ M=\sum_{\substack{p\ge7\\e_p\ge3}}e_p\log p,\qquad h=\log(2L_n).
+\]
+\textbf{Lemma 1.} If $0\le m<n$ and $L_mL_n=b^q$ for an odd prime $q$, then
+\begin{equation}
+ M\ \ge\ h-\log24-5\log n. 
+\end{equation}
+
+\textit{Proof.} Suppose $p\ge7$ and $e_p\in\{1,2\}$. Since $q\nmid e_p$,
+the prime $p$ divides $L_m$. When $m=0$ this is impossible. Assume $m>0$.
+For $i=m,n$, the congruence $u^i\equiv-1$ in the residue field gives
+\[
+ v_p(u^{2i}-1)=v_p(u^i+1)=v_p(L_i).
+\]
+Indeed, $u^i-1$ and $\beta$ are units at $p$. If $p\nmid mn$, then
+\[
+ v_p(L_m)=v_p(u^{2mn}-1)=v_p(L_n).
+\]
+For the first equality, the geometric sum upon dividing by $u^{2m}-1$
+reduces to $n$, a unit. For the second equality interchange $m,n$.
+The product condition would give $q\mid 2e_p$, a contradiction.
+Thus $p\mid mn$. Together these primes contribute at most
+$2\log(mn)\le4\log n$ when $m>0$, and zero when $m=0$.
+
+The sequence modulo 8 begins $2,1,3,4,7,3,2,5,7,4,3,7$ and returns
+to the initial pair. Hence $e_2\le2$. Modulo 5 the repeating block
+is $2,1,3,4$, so $e_5=0$.
+
+At 3, the identity $u^2+1=3/\beta^2$ gives $v_3(u^4-1)=1$.
+For $v_3(t)\ge1$, one has
+\[
+ v_3((1+t)^3-1)=1+v_3(t)
+\]
+by expanding $3t+3t^2+t^3$. An exponent coprime to 3 preserves
+$v_3(t)$ by the geometric sum argument. Consequently
+$v_3(u^{4n}-1)=1+v_3(n)$. If $3\mid L_n$, the factors $u^n-1$
+and $u^{2n}+1$ are both units at 3, so $e_3=v_3(u^{4n}-1)$.
+In every case $e_3\le1+v_3(n)$.
+
+Summing over all prime divisors gives
+$\log L_n\le M+4\log n+2\log2+\log3+\log n$.
+Adding $\log 2$ proves (1).\qedsymbolx
+
+\clearpage
+\pdfbookmark[1]{Spectral comparison}{spectral}
+\hd{3. The spectral inequality used here}
+
+We spell out the specialization of OpenAI's comparison [7]. The links
+below point to the exact definitions used in the formal proof.
+Write $\mathbb C_p$ for the completion of $\overline{\mathbb Q}_p$ and take
+$v_p(0)=+\infty$. A \source{Jets}{jet} is a map
+$D:\overline{\mathbb Q}_p\to\mathbb C_p$ satisfying
+\[
+\begin{aligned}
+v_p(D(x+y)-D(x)-D(y))&\ge\min(v_p(x),v_p(y)),\\
+v_p(D(xy)-xD(y)-yD(x))&\ge v_p(x)+v_p(y).
+\end{aligned}
+\]
+At a $p$-adic unit $x$, the following two choices of local score suffice.
+
+\textbf{Inactive.} If for every jet $v_p(Dx)\ge-\lambda$ with $\lambda\ge0$,
+we may take $-\lambda-\tfrac12\mathbf1_{p=3}$.
+
+\textbf{Active.} Let $p\ge7$. If for some $\epsilon\in\{1,-1\}$ we have
+$v_p(x-\epsilon)=e\ge3$ and every jet satisfies $v_p(D(x-\epsilon))\ge e-1$,
+we may take
+\[
+ s_\epsilon(e)=\frac{2e}{3}\bigl(2w_\epsilon\sqrt{8/9}-1\bigr),
+ \qquad w_+=(4/3)^{-1/8},\quad w_-=12^{-1/8}.
+\]
+
+\textbf{Comparison [7].} Consider a nonempty finite list of pairs
+$(a_i,b_i)$ of algebraic units. All ratios $a_i/b_i$ lie in a set
+$R\subset\vQ\setminus\{0,1,-1\}$ of at most four elements, stable under
+algebraic conjugation and inversion. Suppose $A\ge9$ and for every complex
+embedding $\sigma$ and every $i$,
+\[
+ \log\bigl(|\sigma a_i|^{2/3}+|\sigma b_i|^{2/3}\bigr)\le A.
+\]
+Let $g_p$ be real numbers of finite support. Suppose that for every $p$
+and every embedding into $\overline{\mathbb Q}_p$ the scores of the ratios
+can be chosen with mean at least $g_p$. Then
+\begin{equation}
+ \sum_p g_p\log p\le A+\log\sqrt3+\log6.                 
+\end{equation}
+
+\textit{Derivation from the formal statement.}
+Use \source{Cyclic/Global}{Global} with hexagonal shape, a primitive cube
+root of unity and real parameter 4. The two stability assumptions imply the
+required twisted stability. The common contents and their caps vanish for
+units. The frame and budget contribute at most $\log 6$, since
+\[
+ \max\{0,\log(3|R|/2)+B(4)\}\le\log 6,\qquad
+ B(4)=\tfrac{14}{3}\log4-2\log3-4.83<0.
+\]
+Here $\log2<0.7$ and $\log3>1$ suffice for the strict inequality.\par
+For the \source{Cyclic/Local}{local predicate} use valuation zero in the
+inactive case. In the active case the depth is $e$. Substitute $c=e$,
+$d=2e/3$ and the \source{Cyclic/Cover}{two flag weights} into the score.
+The condition $d\le e-1$ holds precisely for $e\ge3$.
+The theorem is obtained by applying
+\source{Cyclic/Bridge}{global\_of\_spectral} to
+\source{SpectralBound/Inequality}{Spectral.inequality} and
+\source{Cyclic/LocalEstimate}{localBridge}.\qedsymbolx
+\clearpage
+\pdfbookmark[1]{The two signs and the cutoff}{upper}
+\hd{4. Applying the comparison to both signs}
+
+\textbf{Lemma 2.} For every $n\ge1100$,
+\begin{equation}
+ 0.39 M \le h/3+\log(72\sqrt5)<h/3+6. 
+\end{equation}
+
+\textit{Proof.} Choose $a,b$ with $a^2=\alpha^n$, $b^2=-\beta^n$. They
+are algebraic units. Use $(a,b)$ and $(-a,b)$ in (2). For $z=a/b$ we have
+\[
+ z^2=-\alpha^n/\beta^n,\qquad z^2-1=-L_n/\beta^n.
+\]
+Take $R=\{z,-z,z^{-1},-z^{-1}\}$. Conjugation fixes $z^2$ or inverts it,
+so $R$ has the required stability. It avoids $0,1,-1$ since $L_n>0$.
+The absolute values of the two coordinates under each complex embedding
+are $\alpha^{n/2}$ and $\alpha^{-n/2}$ in some order.
+Since $2L_n\ge 2(\alpha^n-\alpha^{-n})\ge\alpha^n$ for $n\ge2$, we have
+$h\ge n\log\alpha$. Thus $A=h/3+\log2$ works and exceeds 9, since
+$\alpha^{n/3}+\alpha^{-n/3}\le2\alpha^{n/3}$ and $\log\alpha>2/5$.
+
+Fix $p$, a $p$-adic embedding and a jet $D$. Write $v=v_p$.
+The addition inequality at $(0,0)$ gives $D0=0$ and the product
+inequality at $(1,1)$ gives $v(D1)\ge0$. Repeated addition, also using
+$0=1+(-1)$, gives $v(Dk)\ge0$ for every integer $k$. When $v(k)=e>0$
+is finite, write $k=p^e r$ with $r$ a unit. Induction by the product
+inequality gives $v(D(p^j))\ge j-1$ for $j\ge1$, hence $v(Dk)\ge e-1$.
+
+For $\gamma=\alpha,\beta$, the identity $\gamma^2=\gamma+1$ gives
+$v((2\gamma-1)D\gamma)\ge0$. Since $(2\gamma-1)^2=5$, we obtain
+$v(D\gamma)\ge-\tfrac12\mathbf1_{p=5}$. The product inequality preserves
+this bound under products and inverses of the units, using $tt^{-1}=1$.
+Applying it to $x^2=-\alpha^n/\beta^n$ for each $x=\pm z$ gives
+\[
+ v(Dx)\ge-\mathbf1_{p=2}-\tfrac12\mathbf1_{p=5}.
+\]
+Outside the sum $M$, take inactive scores $-1,-1/2,-1/2$ at $2,3,5$
+respectively, and zero elsewhere.
+
+For $p$ in the sum $M$ put $e=e_p$. Applying the product inequality
+to $-L_n/\beta^n$ gives $v(D(x^2-1))\ge e-1$. Exactly one of
+$x-1,x+1$ has valuation $e$, since their difference is a unit.
+The other factor is a unit with jet valuation at least zero.
+In the product inequality for $(x-1)(x+1)$ the error has valuation at
+least $e$. Consequently the factor of valuation $e$ has jet valuation
+at least $e-1$. Changing $x$ to $-x$ interchanges the two flags. The
+mean of the two active scores, divided by $e$, is
+\[
+ \frac23\left((w_++w_-)\sqrt{8/9}-1\right)
+ >\frac23\left((0.96+0.73)0.94-1\right)=0.3924.
+\]
+The three comparisons follow by taking eighth, eighth and second powers.
+The mean bound holds separately at every embedding.
+
+The total cost of the inactive scores is $\log2+\tfrac12\log3+\tfrac12\log5$.
+Hence (2) yields
+\[
+ 0.39 M\le \frac h3+\log2+\log\sqrt3+\log6+
+      \log2+\tfrac12\log3+\tfrac12\log5
+ =\frac h3+\log(72\sqrt5).
+\]
+This proves (3).\qedsymbolx
+
+\clearpage
+\pdfbookmark[1]{Completing the classification}{finite}
+\subhd{Exclusion for large indices}
+Combining (1) and (3), an odd prime exponent would require
+\[
+ (0.39-1/3)n\log\alpha < 6+0.39(\log24+5\log n).
+\]
+At $n=1100$ this is false, using
+$\log\alpha>\log(3/2)>2/5$, $\log24<4$ and $\log1100<8$.
+For example, $\log x>2(x-1)/(x+1)$ for $x>1$ by differentiation,
+and $\exp(1)>5/2$ by the exponential series. In fact the bounds just given put the left side at $n=1100$ above
+$374/15$ and the right side below $579/25$. The left side grows faster
+thereafter since $(0.39-1/3)(2/5)>1.95/1100$.
+
+\hd{5. Squares and the finite computation}
+
+If $L_m L_n$ is a square and $g=\gcd(L_m,L_n)$, the coprime factors
+$L_m/g,L_n/g$ must each be squares. For $g=1$ or 2,
+[3, Theorem 2] gives $n\in\{1,3,6\}$. This includes $m=0$.
+For $g>2$ we have $m>0$. By [3, Lemma 2.2(ii)] we have
+$g=L_d$ with $d=\gcd(m,n)$ and $n/d$ odd. The square quotient theorem
+of McDaniel and Ribenboim [4], in the form of [3, Theorem 4(ii)],
+then gives $n=d$ or $(n,d)=(3,1)$. The first contradicts $d\le m<n$,
+the second $g>2$.
+
+Every nonsquare perfect power is a power with an odd prime exponent.
+It therefore suffices to check $1\le n\le1100$ for all perfect powers,
+with a deliberate overlap at the endpoint. For each $n$, set
+\[
+ X=L_n,\qquad P=\prod_{0\le i<n} L_i,\qquad
+ B=\lfloor\log_2 X\rfloor+1,\qquad R_n=\frac{X}{\gcd(X,P^B)}.
+\]
+The gcd removes the entire prime-power component of $X$ at every prime
+dividing $P$, because $2^B>X$. For $m<n$ and $L_mX=b^e$, all prime
+valuations in $R_n$ are multiples of $e$. Thus $R_n=1$ or $R_n$ itself
+is a perfect power.
+
+The exact calculation on the next page gives $R_n=1$ only for
+$n=1,3,6$. All other $R_n$ fail every power test. The ten individual
+products for the three exceptional indices have the following hits.
+\begin{center}
+\begin{tabular}{cccl}
+\toprule
+$m$ & $n$ & $L_mL_n$ & Power\\ \midrule
+0 & 3 & $2\cdot4$ & $2^3$\\
+1 & 3 & $1\cdot4$ & $2^2$\\
+0 & 6 & $2\cdot18$ & $6^2$\\ \bottomrule
+\end{tabular}
+\end{center}
+This completes the classification.\qedsymbolx
+
+\clearpage
+\pdfbookmark[1]{Reproduction and sources}{references}
+\hd{6. Reproduction}
+
+Here is a self-contained integer check in Python 3. The root search
+maintains $l^k\le x<r^k$. Any base at least two forces
+$k<\operatorname{bitlength}(x)$. Modular exponentiation in the gcd
+preserves the divisor exactly.
+
+\begingroup\small
+\begin{verbatim}
+from math import gcd
+def power(x):
+    for k in range(2, x.bit_length()):
+        l, r = 1, 1 << ((x.bit_length() + k - 1)//k)
+        while l + 1 < r:
+            t = (l + r)//2
+            if t**k <= x:
+                l = t
+            else:
+                r = t
+        if l**k == x:
+            return True
+    return False
+
+L, P = [2], 2
+for n in range(1, 1101):
+    x = 1 if n == 1 else L[-1] + L[-2]
+    R = x // gcd(x, pow(P, x.bit_length(), x))
+    assert (R == 1) == (n in (1, 3, 6))
+    assert not power(R)
+    if R == 1:
+        print(n, [(m, x*y) for m, y in enumerate(L) if power(x*y)])
+    L.append(x)
+    P *= x
+\end{verbatim}
+\endgroup
+
+The \release{repository} also supplies two checks covering all 605,550 pairs.
+In Lean 4.35.0-rc2, \texttt{LucasSpectral.no\_large\_odd\_power}
+proves the exclusion for $n\ge1100$ and all odd primes, using the
+OpenAI library as packaged by Mahajan [8]. The finite calculation,
+the cited square results and the Fibonacci classification are outside
+that Lean theorem.
+
+\hd{References}
+\begingroup\small\setlength{\parskip}{3.5pt}
+\newcommand{\entry}[2]{\par\hangindent=1.8em\hangafter=1\makebox[1.8em][l]{[#1]}#2}
+\entry{1}{Z.-W. Sun, \href{https://mathoverflow.net/questions/485037}{Perfect powers as products of two Fibonacci or Lucas numbers}, MathOverflow 485037, 30 December 2024.}
+\entry{2}{Y. Bugeaud, F. Luca, M. Mignotte and S. Siksek,
+\href{https://samirsiksek.github.io/siksek.github.io/papers/lucasprod16.pdf}{Perfect powers from products of terms in Lucas sequences}, J. Reine Angew. Math. \textbf{611} (2007), 109--129.}
+\entry{3}{F. Luca and V. Patel, \href{https://arxiv.org/abs/1706.10294}{On perfect powers that are sums of two Fibonacci numbers}, arXiv:1706.10294, especially p.~3.}
+\entry{4}{W. L. McDaniel and P. Ribenboim, Square-classes in Lucas sequences having odd parameters, J. Number Theory \textbf{73} (1998), 14--27.}
+\entry{5}{S. Pineda Montoya, \href{https://hexagonmath.org/pdf/2612.03045v2}{Simple prime divisors of power sums, binary recurrences and consecutive products}, Hexagon 2612.03045v2, 2026. See also the \href{https://zenodo.org/records/25386476}{Lean proof of Theorem B(b)}.}
+\entry{6}{M. K. Pham, \href{https://hexagonmath.org/pdf/2612.03207v2}{Optimal cyclotomic, pentagonal, and hexagonal Kummer covers for the spectral height inequality}, Hexagon 2612.03207v2, 2026.}
+\entry{7}{OpenAI, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/385.md}{Beal's conjecture and powerful progressions}, Lean library, family 385, 2026. See the \source{Main}{comparison instantiation} and the files linked in \S3.}
+\entry{8}{S. Mahajan, \href{https://github.com/Siddhartha-Mahajan/suranyi-lean/tree/4bed305bd6c6483ccb9302893305b21e50e759c0}{Sur\'anyi Lean development}, revision \texttt{4bed305bd6c6}, 2026.}
+\endgroup
+\end{document}

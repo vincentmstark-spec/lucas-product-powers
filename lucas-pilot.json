@@ -1,0 +1,29 @@
+{
+  "last_index": 1100,
+  "pairs": 605550,
+  "excluded_by_coprime_component": 605544,
+  "tested_directly": 6,
+  "hits": [
+    {
+      "m": 0,
+      "n": 3,
+      "value": 8,
+      "base": 2,
+      "prime_exponent": 3
+    },
+    {
+      "m": 1,
+      "n": 3,
+      "value": 4,
+      "base": 2,
+      "prime_exponent": 2
+    },
+    {
+      "m": 0,
+      "n": 6,
+      "value": 36,
+      "base": 6,
+      "prime_exponent": 2
+    }
+  ]
+}

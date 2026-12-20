@@ -1,0 +1,36 @@
+Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+593ab9ef980122f58c235bc3123b3681c5bfa9d3c1a7eb4de6a40493a118c2ea  LucasSpectral.lean
+97ca31575398388cd6ad93b8209ae81b97eb009bd812083d4b044cd3cfb3978b  LucasArithmetic.lean
+1254c6ccd90524b527b9592a157a4401e5abd3529ce736173875596771af31bc  LucasProduct.lean
+Compiling LucasSpectral
+'LucasSpectral.large_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.lucas_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.local_from_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.active_of_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.use_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.numerical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiling LucasArithmetic
+Compiling LucasProduct
+'LucasSpectral.no_large_odd_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LucasSpectral.pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+Replaying LucasSpectral
+replaying LucasSpectral
+LucasSpectral accepted
+Replaying LucasArithmetic
+replaying LucasArithmetic
+LucasArithmetic accepted
+Replaying LucasProduct
+replaying LucasProduct
+LucasProduct accepted
+leanchecker-paranoid LucasSpectral
+replaying LucasSpectral
+LucasSpectral accepted
+leanchecker-paranoid LucasArithmetic
+replaying LucasArithmetic
+LucasArithmetic accepted
+leanchecker-paranoid LucasProduct
+replaying LucasProduct
+LucasProduct accepted
