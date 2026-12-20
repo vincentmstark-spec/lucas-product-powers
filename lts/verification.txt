@@ -1,0 +1,37 @@
+All three components match their occurrences in Combined.lean
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53 Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Pinned statement SHA-256 622753f53ed779d1b9e4431a788186214ab89e1f947ee4e34d3887e2a300364c
+Verified 803 module hashes before and after applying the source diff
+Using prebuilt OAI objects supplied by the caller
+Compile OMAStatements.S_mo_485037 622753f53ed779d1b9e4431a788186214ab89e1f947ee4e34d3887e2a300364c
+The unmodified upstream statement contains its expected placeholder
+Compiled in 32.89 s
+Compile LucasSpectralLibrary 3784c465da1ed4ed4ae0600310478ccdd0960906421677c2e79729d4d5b121b4
+Compiled in 17.48 s
+Compile Combined 35cc4f08e181e68eaaf4ca216135af45f289f5572512b0fbf217938ba3290aac
+Compiled in 72.39 s
+'Stark.prime_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stark.bounded_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunPairs.lucas_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SunPairs.fib_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay Combined
+replaying Combined
+Compile OMAReductions.R_mo_485037_R2 6a432e414c790936960c3fe9833b8059b1bbcef1240087ff12c90b587afdd835
+Compiled in 53.16 s
+'OMA.R_mo_485037_R2.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay OMAReductions.R_mo_485037_R2
+replaying OMAReductions.R_mo_485037_R2
+Compile H1 47c837ff0ef52eed12aef9dab45876f4cc52b67f66f407b513f2f33954d06926
+Compiled in 36.79 s
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay H1
+replaying H1
+Compile H2 b1ede4b954b7b10bab25f56447d348b493e868b9d74c2dbb856813461784d04d
+Compiled in 55.84 s
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay H2
+replaying H2
+Verified the exact value sets and index pairs on Lean 4.33.1
+547.35s 6353608 KiB

@@ -1,0 +1,3278 @@
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Value.lean
+@@ -60,5 +60,5 @@
+     (WithZeroMulInt.toNNReal hb (exp n) : ℝ) = (b : ℝ) ^ n := by
+   rw [WithZeroMulInt.toNNReal_neg_apply _ (by simp), NNReal.coe_zpow]
+-  simp
++  simp [WithZero.exp]
+ 
+ @[simp] lemma valToReal_zero : v.valToReal 0 = 0 := rfl
+--- a/OAI/NumberTheory/Transcendence/Tensor/Flat/Defs.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Flat/Defs.lean
+@@ -95,5 +95,5 @@
+   dsimp only
+   split at hi
+-  · exact ite_eq_left ‹_›
++  · exact if_pos ‹_›
+   · exact (hi rfl).elim
+ 
+--- a/OAI/NumberTheory/Beal/Profile/Radial.lean
++++ b/OAI/NumberTheory/Beal/Profile/Radial.lean
+@@ -191,11 +191,11 @@
+   · intro r _; unfold rise; split <;> simp
+   · intro r _; unfold rise; split <;> simp
+-  · filter_upwards [h] with r hr using ite_eq_right hr
++  · filter_upwards [h] with r hr using if_neg hr
+ 
+ lemma rise_of_mem (a t : ℝ) {r : ℝ} (h : r ∈ s) : rise a t s r = max a t :=
+-  ite_eq_left h
++  if_pos h
+ 
+ lemma rise_of_notMem (a t : ℝ) {r : ℝ} (h : r ∉ s) : rise a t s r = a :=
+-  ite_eq_right h
++  if_neg h
+ 
+ lemma integral_rise {μ : Measure ℝ} (hs : MeasurableSet s) :
+--- a/OAI/NumberTheory/Beal/Profile/Band.lean
++++ b/OAI/NumberTheory/Beal/Profile/Band.lean
+@@ -53,8 +53,8 @@
+ 
+ lemma lid_of_mem (h : r ∈ I) : I.lid a t c r = max a (t + c / r) :=
+-  ite_eq_left h
++  if_pos h
+ 
+ lemma lid_of_notMem (h : r ∉ I) : I.lid a t c r = a :=
+-  ite_eq_right h
++  if_neg h
+ 
+ lemma lid_le (r : ℝ) :
+--- a/OAI/NumberTheory/Beal/SpectralBound/MarkerError.lean
++++ b/OAI/NumberTheory/Beal/SpectralBound/MarkerError.lean
+@@ -75,5 +75,5 @@
+   · rw [Band.up_of_mem _ _ _ h]
+     exact le_max_of_le_right (le_depth D hk E p r)
+-  · rw [Band.up_of_notMem _ _ _ h, profile, ite_eq_right (fun he => h (a.mem_leaf_of_double he.1))]
++  · rw [Band.up_of_notMem _ _ _ h, profile, if_neg (fun he => h (a.mem_leaf_of_double he.1))]
+ 
+ theorem le_new (a : Angle) (r : ℝ) :
+@@ -82,5 +82,5 @@
+   · rw [Band.up_of_mem _ _ _ h]
+     exact le_max_of_le_right (le_depth D hk E p _)
+-  · rw [Band.up_of_notMem _ _ _ h, profile, ite_eq_right]
++  · rw [Band.up_of_notMem _ _ _ h, profile, if_neg]
+     intro he
+     apply h
+@@ -107,5 +107,5 @@
+     exact Measurable.ite (he.measurable.inter hd)
+       (measurable_const.div measurable_id') measurable_const
+-  · exact fun _ _ h => ite_eq_right fun h' => h h'.1
++  · exact fun _ _ h => if_neg fun h' => h h'.1
+ 
+ private theorem rescale (u : ℝ) :
+--- a/OAI/NumberTheory/Beal/Asymptotic.lean
++++ b/OAI/NumberTheory/Beal/Asymptotic.lean
+@@ -1,4 +1,4 @@
+ module
+-import Mathlib.Topology.Algebra.Group.ContinuousDiv
++import Mathlib.Topology.Algebra.Group.Basic
+ public import Mathlib.Algebra.Order.Module.Field
+ public import Mathlib.Topology.Algebra.Ring.Real
+--- a/OAI/NumberTheory/Beal/LocalModel.lean
++++ b/OAI/NumberTheory/Beal/LocalModel.lean
+@@ -113,5 +113,5 @@
+ 
+ theorem red_of_mem (hx : x ∈ L.S i) : L.red i x = L.π i ⟨x, hx⟩ :=
+-  dite_eq_left hx
++  dif_pos hx
+ 
+ @[simp] theorem red_coe (x : L.S i) : L.red i x = L.π i x :=
+--- a/OAI/SetTheory/CountableIncompleteness.lean
++++ b/OAI/SetTheory/CountableIncompleteness.lean
+@@ -42,5 +42,5 @@
+     have hout : ∀ᶠ x in u, x ∉ ⋂₀ S := Ultrafilter.eventually_not.mpr h
+     filter_upwards [he, hout] with x he hx
+-    simp only [f, dite_eq_left hx]
++    simp only [f, dif_pos hx]
+     exact le_of_not_gt fun hlt => (hmiss x hx).choose_spec (he _ hlt)
+   · rintro ⟨f, hf⟩ h
+--- a/OAI/NumberTheory/Transcendence/Tensor/Layout/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Layout/Basic.lean
+@@ -1,5 +1,5 @@
+ module
+ 
+-public import Mathlib.Basic.Finite.Prod
++public import Mathlib.Data.Finite.Prod
+ public import OAI.NumberTheory.Transcendence.Tensor.Layout
+ public import Mathlib.Data.Set.Finite.Basic
+--- a/OAI/NumberTheory/Transcendence/Tensor/Layout/Restrictions.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Layout/Restrictions.lean
+@@ -343,5 +343,5 @@
+       simp [Tensor.shared, hx]
+     · intro b _ hb
+-      exact ite_eq_right (fun e => hb (congrFun e i).symm)
++      exact if_neg (fun e => hb (congrFun e i).symm)
+     · simp
+   simp_rw [h]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Pure.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Pure.lean
+@@ -37,5 +37,5 @@
+   intro x
+   have hx : ∃ x', e (f x') = e (f x) := ⟨x, rfl⟩
+-  exact (dite_eq_left hx : k (e (f x)) = g hx.choose).trans (h ((he ..).mp hx.choose_spec))
++  exact (dif_pos hx : k (e (f x)) = g hx.choose).trans (h ((he ..).mp hx.choose_spec))
+ 
+ /-! ## Closure operations -/
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Push.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Push.lean
+@@ -158,7 +158,7 @@
+   by_cases h : ∀ i, f i (x i) = y i
+   · simp [h]
+-  · rw [ite_eq_right (fun e => h (congrFun e))]
++  · rw [if_neg (fun e => h (congrFun e))]
+     obtain ⟨i, hi⟩ := not_forall.mp h
+-    exact (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)).symm
++    exact (Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)).symm
+ 
+ end
+--- a/OAI/NumberTheory/Beal/Cone/Leg.lean
++++ b/OAI/NumberTheory/Beal/Cone/Leg.lean
+@@ -153,9 +153,9 @@
+       funext x
+       rw [Finset.sum_apply, Finset.sum_eq_single (Set.rangeFactorization v x)]
+-      · rw [Pi.smul_apply, ite_eq_left (show v x = (Set.rangeFactorization v x).1 from rfl)]
++      · rw [Pi.smul_apply, if_pos (show v x = (Set.rangeFactorization v x).1 from rfl)]
+         change u x = u (r (Set.rangeFactorization v x)) * 1
+         exact (hu.2 _ _ (hr (Set.rangeFactorization v x)).symm).trans (mul_one _).symm
+       · intro i _ hne
+-        rw [Pi.smul_apply, ite_eq_right, smul_zero]
++        rw [Pi.smul_apply, if_neg, smul_zero]
+         exact fun he => hne (Subtype.ext he.symm)
+       · simp
+@@ -197,8 +197,8 @@
+     funext x
+     rw [Finset.sum_apply, Finset.sum_eq_single (Set.rangeFactorization v x)]
+-    · rw [Pi.mul_apply, ite_eq_left (show v x = (Set.rangeFactorization v x).1 from rfl), mul_one]
++    · rw [Pi.mul_apply, if_pos (show v x = (Set.rangeFactorization v x).1 from rfl), mul_one]
+       exact he _ _ rfl
+     · intro i _ hne
+-      rw [Pi.mul_apply, ite_eq_right, mul_zero]
++      rw [Pi.mul_apply, if_neg, mul_zero]
+       exact fun he => hne (Subtype.ext he.symm)
+     · simp
+--- a/OAI/NumberTheory/Transcendence/Tensor/Flat/Geometry.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Flat/Geometry.lean
+@@ -67,5 +67,5 @@
+     width s = √(2 * Real.pi) * ∫ g, support s g ∂μ := by
+   by_cases h : s.Nonempty
+-  · simp only [width, support, dite_eq_left h]
++  · simp only [width, support, dif_pos h]
+     exact congrArg (_ * ·) (integral_congr_ae (.of_forall fun g =>
+       congrArg _ (funext (fun x => real_inner_comm ..))))
+@@ -76,9 +76,9 @@
+ lemma ins (hs : s.Nonempty) (x g : Plane) :
+     support (insert x s) g = max ⟪x, g⟫ (support s g) := by
+-  rw [support, dite_eq_left (Finset.insert_nonempty ..), Finset.sup'_insert hs,
+-    support, dite_eq_left hs]
++  rw [support, dif_pos (Finset.insert_nonempty ..), Finset.sup'_insert hs,
++    support, dif_pos hs]
+ 
+ lemma le_support {x : Plane} (hx : x ∈ s) (g : Plane) : ⟪x, g⟫ ≤ support s g := by
+-  rw [support, dite_eq_left ⟨x, hx⟩]
++  rw [support, dif_pos ⟨x, hx⟩]
+   exact Finset.le_sup' (fun x => ⟪x, g⟫) hx
+ 
+@@ -288,5 +288,5 @@
+     by_contra! hr
+     linarith only [htu, mul_le_mul_of_nonpos_left hu.le hr.le]
+-  rw [support, dite_eq_left hs]
++  rw [support, dif_pos hs]
+   refine Finset.sup'_le _ _ (fun c hc => ?_)
+ 
+--- a/OAI/NumberTheory/Beal/Cone/Geometry.lean
++++ b/OAI/NumberTheory/Beal/Cone/Geometry.lean
+@@ -28,7 +28,7 @@
+ @[fun_prop] theorem continuous_topTemp (S : Finset Plane) : Continuous (topTemp S) := by
+   by_cases h : S.Nonempty
+-  · unfold topTemp; simp only [dite_eq_left h]
++  · unfold topTemp; simp only [dif_pos h]
+     exact Continuous.finset_sup'_apply (f := fun a s => temp s a) h fun _ _ => continuous_temp _
+-  · unfold topTemp; simp only [dite_eq_right h]; exact continuous_const
++  · unfold topTemp; simp only [dif_neg h]; exact continuous_const
+ 
+ @[simp] theorem topTemp_empty (s) : topTemp ∅ s = 0 := by simp [topTemp]
+@@ -38,5 +38,5 @@
+ theorem topTemp_insert (h : S.Nonempty) (a s) :
+     topTemp (insert a S) s = max (temp s a) (topTemp S s) := by
+-  rw [topTemp, topTemp, dite_eq_left (Finset.insert_nonempty ..), dite_eq_left h, Finset.sup'_insert h]
++  rw [topTemp, topTemp, dif_pos (Finset.insert_nonempty ..), dif_pos h, Finset.sup'_insert h]
+ 
+ @[simp] theorem topTemp_pair (a b s) : topTemp {a,b} s = max (temp s a) (temp s b) :=
+@@ -44,10 +44,10 @@
+ 
+ theorem le_topTemp (ha : a ∈ S) (s) : temp s a ≤ topTemp S s := by
+-  rw [topTemp, dite_eq_left ⟨_, ha⟩]
++  rw [topTemp, dif_pos ⟨_, ha⟩]
+   exact Finset.le_sup' _ ha
+ 
+ theorem topTemp_le (h : S.Nonempty) {s c} (hc : ∀ a ∈ S, temp s a ≤ c) :
+     topTemp S s ≤ c := by
+-  rw [topTemp, dite_eq_left h]
++  rw [topTemp, dif_pos h]
+   exact Finset.sup'_le _ _ hc
+ 
+--- a/OAI/NumberTheory/Beal/Cone/Rear.lean
++++ b/OAI/NumberTheory/Beal/Cone/Rear.lean
+@@ -26,10 +26,10 @@
+ private theorem top_union (hs : S.Nonempty) (ht : T.Nonempty) (s) :
+     topTemp (S ∪ T) s = max (topTemp S s) (topTemp T s) := by
+-  simp only [topTemp,dite_eq_left hs,dite_eq_left ht,dite_eq_left (hs.mono (Finset.subset_union_left
++  simp only [topTemp,dif_pos hs,dif_pos ht,dif_pos (hs.mono (Finset.subset_union_left
+     (s₂ := T))),Finset.sup'_union hs ht]
+ 
+ private theorem top_smul (hr : 0 ≤ r) (hs : S.Nonempty) (s) :
+     topTemp (S.image (r • ·)) s = r * topTemp S s := by
+-  rw [topTemp,topTemp,dite_eq_left hs,dite_eq_left (hs.image _),Finset.sup'_image,
++  rw [topTemp,topTemp,dif_pos hs,dif_pos (hs.image _),Finset.sup'_image,
+     Finset.mul₀_sup' hr]
+   simp
+--- a/OAI/NumberTheory/Beal/Cone/Batch.lean
++++ b/OAI/NumberTheory/Beal/Cone/Batch.lean
+@@ -94,5 +94,5 @@
+     obtain ⟨i, hi⟩ := hne
+     dsimp only [batch,tpi,comap,tmul,view,basis]
+-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi, zero_mul])
++    exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [if_neg hi, zero_mul])
+   · simp
+ 
+@@ -106,5 +106,5 @@
+   obtain ⟨i, hi⟩ := hj v.val v.2
+   dsimp only [batch,tpi,comap,tmul,view,basis]
+-  exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi, zero_mul])
++  exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [if_neg hi, zero_mul])
+ 
+ variable {K' : Type} [CommSemiring K']
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Basic.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Basic.lean
+@@ -23,5 +23,5 @@
+ lemma trivAV_apply (x : K) : trivAV K x = if x = 0 then 0 else 1 := rfl
+ 
+-lemma trivAV_eq_one {x : K} (hx : x ≠ 0) : trivAV K x = 1 := ite_eq_right hx
++lemma trivAV_eq_one {x : K} (hx : x ≠ 0) : trivAV K x = 1 := if_neg hx
+ 
+ lemma trivAV_le_one (x : K) : trivAV K x ≤ 1 := by
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Soft.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Soft.lean
+@@ -74,5 +74,5 @@
+ @[simp] lemma logBot_zero : logBot 0 = ⊥ := by simp [logBot]
+ 
+-lemma logBot_of_ne_zero (ha : a ≠ 0) : logBot a = Real.log a := ite_eq_right ha
++lemma logBot_of_ne_zero (ha : a ≠ 0) : logBot a = Real.log a := if_neg ha
+ 
+ @[simp] lemma logBot_eq_bot : logBot a = ⊥ ↔ a = 0 := by simp [logBot]
+@@ -152,10 +152,10 @@
+ variable {I J : Type*} [Fintype I] [Fintype J] {w : ℝ}
+ 
+-lemma soft_zero (c : I → WithBot ℝ) : soft 0 c = Finset.univ.sup c := ite_eq_left rfl
++lemma soft_zero (c : I → WithBot ℝ) : soft 0 c = Finset.univ.sup c := if_pos rfl
+ 
+ /-- Exponential transform of a soft maximum at nonzero width. -/
+ lemma expBot_soft (hw : w ≠ 0) (c : I → WithBot ℝ) :
+     expBot (scaleBot w⁻¹ (soft w c)) = ∑ i, expBot (scaleBot w⁻¹ (c i)) := by
+-  rw [soft, ite_eq_right hw, scaleBot_scaleBot, inv_mul_cancel₀ hw, scaleBot_one, expBot_logBot]
++  rw [soft, if_neg hw, scaleBot_scaleBot, inv_mul_cancel₀ hw, scaleBot_one, expBot_logBot]
+   exact Finset.sum_nonneg (fun _ _ => expBot_nonneg _)
+ 
+@@ -163,5 +163,5 @@
+   by_cases h : w = 0
+   · simp [h, soft_zero, Finset.sup_eq_bot_iff]
+-  rw [soft, ite_eq_right h, scaleBot_eq_bot, logBot_eq_bot,
++  rw [soft, if_neg h, scaleBot_eq_bot, logBot_eq_bot,
+       Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => expBot_nonneg _)]
+   simp
+@@ -320,5 +320,5 @@
+     exact Continuous.finset_sup_apply fun i _ => continuous_apply i
+   unfold soft
+-  simp only [ite_eq_right hp.ne']
++  simp only [if_neg hp.ne']
+   exact (continuous_scaleBot hp).comp (continuous_logBot.comp (continuous_finsetSum _ fun i _ =>
+     continuous_expBot.comp ((continuous_scaleBot (inv_pos.mpr hp)).comp (continuous_apply i))))
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Sum.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Sum.lean
+@@ -84,5 +84,5 @@
+          fun h i j => (congrFun h i).trans (congrFun h j).symm⟩
+       simp only [this]
+-    · exact fun x _ hx => ite_eq_right (fun h => hx (congrFun h i).symm)
++    · exact fun x _ hx => if_neg (fun h => hx (congrFun h i).symm)
+     · simp
+   rw [hd]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Split.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Split.lean
+@@ -285,5 +285,5 @@
+     exact p.val_eq_real _ hT
+   let modify (x : M → S) (i : M) := if i ∈ L.supp then x i else z i
+-  have he x : L.map (modify x) = L.map x := L.map_congr (fun i hi => ite_eq_left hi)
++  have he x : L.map (modify x) = L.map x := L.map_congr (fun i hi => if_pos hi)
+   rw [← he a, ← he b]
+   refine (splits p).joint (self p) (fun _ _ => congrArg W (Finset.pair_comm ..))
+--- a/OAI/NumberTheory/Beal/Cone/Wire.lean
++++ b/OAI/NumberTheory/Beal/Cone/Wire.lean
+@@ -41,5 +41,5 @@
+ private theorem soft_real [Fintype I] [Nonempty I] {D : ℝ} (h : D ≠ 0) (s : I → ℝ) :
+     soft D (fun i => ↑(s i)) = ↑(D * Real.log (∑ i, Real.exp (s i / D))) := by
+-  simp only [soft, ite_eq_right h, scaleBot_coe,expBot_coe,div_eq_inv_mul]
++  simp only [soft, if_neg h, scaleBot_coe,expBot_coe,div_eq_inv_mul]
+   rw [logBot_of_ne_zero (by positivity),scaleBot_coe]
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Flat/Profile.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Flat/Profile.lean
+@@ -230,5 +230,5 @@
+   rw [weight, mul_pow]
+   refine mul_le_mul ?_ ?_ (by positivity) (pow_nonneg (v.nonneg ..) _)
+-  · refine (v.prod _ _).trans_le ((Finset.prod_le_prod₀
++  · refine (v.prod _ _).trans_le ((Finset.prod_le_prod
+       (fun _ _ => v.nonneg ..) (fun j _ => hi (f j) (Finset.mem_univ _))).trans_eq ?_)
+     simp
+@@ -321,5 +321,5 @@
+     refine mul_eq_zero.mpr (or_iff_not_imp_left.mpr fun hx => ?_)
+     apply Finset.prod_eq_zero (Finset.mem_univ a)
+-    refine ite_eq_right ?_
++    refine if_neg ?_
+     rintro ⟨z, r, hz⟩
+     exact hi (ht _ a.property _ _ _ _ r hx hz)
+@@ -336,5 +336,5 @@
+     dsimp only [k]
+     have heq : f a = f b := hf a b
+-    rw [ite_eq_left (show P a x (f a) from heq.symm ▸ (show P a x (f b) from ⟨x, L.refl _ _, hx⟩)), heq]
++    rw [if_pos (show P a x (f a) from heq.symm ▸ (show P a x (f b) from ⟨x, L.refl _ _, hx⟩)), heq]
+   · rename_i hf
+     obtain ⟨a, ha⟩ : ∃ a, f b ≠ f a := not_forall.mp (fun h => hf (fun i j => (h i).symm.trans (h j)))
+@@ -443,5 +443,5 @@
+   have : Subsingleton (↥s) := Fintype.card_le_one_iff_subsingleton.mp (by simpa)
+   have hp : (sh s Bool).Pure (shared _ _ ℂ) :=
+-    ((sh s Bool).pure_const 1).congr (fun x => (ite_eq_left
++    ((sh s Bool).pure_const 1).congr (fun x => (if_pos
+       (show ∀ i j, x i = x j from fun i j => congrArg x (Subsingleton.elim _ _))).symm)
+   unfold overhead shPrice log
+@@ -488,5 +488,5 @@
+   rw [Wires.layout, Wires.tensor, Wires.cost, v.prod, Real.rpow_sum_of_pos (by norm_num : (0:ℝ)<2)]
+ 
+-  refine Finset.prod_le_prod₀ (fun _ _ => v.nonneg ..) fun i _ => ?_
++  refine Finset.prod_le_prod (fun _ _ => v.nonneg ..) fun i _ => ?_
+   rw [v.wire_eq]
+   exact Real.rpow_le_rpow_of_exponent_le (by norm_num)
+--- a/OAI/NumberTheory/Transcendence/PeriodRelations/Score/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/PeriodRelations/Score/Basic.lean
+@@ -383,5 +383,5 @@
+     exact Finset.sum_le_sum fun j hj => hc _ _ (Finset.prod_ne_zero_iff.mp hx j hj)
+   · rw [Profile.word, Layout.pow, v.prod, Real.exp_sum, ← Finset.prod_mul_distrib]
+-    simpa using Finset.prod_le_prod₀ (s := Finset.univ)
++    simpa using Finset.prod_le_prod (s := Finset.univ)
+       (fun _ _ => mul_nonneg (v.nonneg ..) (Real.exp_pos _).le)
+       (fun j _ => hp (f j))
+--- a/OAI/NumberTheory/Transcendence/PeriodRelations/Score/Sectors.lean
++++ b/OAI/NumberTheory/Transcendence/PeriodRelations/Score/Sectors.lean
+@@ -91,5 +91,5 @@
+     {K : Type} [Zero K] [One K] {q : Sector L n} {x}
+     (hx : mask K q x ≠ 0) : total s n x = total s n (sample q) := by
+-  have he : sect L x = q := by_contra fun h => hx (ite_eq_right h)
++  have he : sect L x = q := by_contra fun h => hx (if_neg h)
+   exact hs.total_eq (he.trans (Function.invFun_eq ⟨x,he⟩).symm)
+ 
+--- a/OAI/NumberTheory/Beal/Gauss/Power.lean
++++ b/OAI/NumberTheory/Beal/Gauss/Power.lean
+@@ -22,5 +22,5 @@
+   have h := p.val_smul L c T
+   rwa [p.val_eq_real _ (smul_ne_zero hc hT), p.val_eq_real _ hT,
+-    logBot, ite_eq_right (v.eq_zero.not.mpr hc), ← WithBot.coe_add, WithBot.coe_eq_coe] at h
++    logBot, if_neg (v.eq_zero.not.mpr hc), ← WithBot.coe_add, WithBot.coe_eq_coe] at h
+ 
+ end
+--- a/OAI/NumberTheory/Beal/Cone/Concentration.lean
++++ b/OAI/NumberTheory/Beal/Cone/Concentration.lean
+@@ -64,5 +64,5 @@
+   have hb (x : X) : ¬ Bad ε w x := by
+     intro k
+-    rw [color, dite_eq_left (show ∃ x, Bad ε w x from ⟨_,k⟩)] at h
++    rw [color, dif_pos (show ∃ x, Bad ε w x from ⟨_,k⟩)] at h
+     contradiction
+   calc
+--- a/OAI/NumberTheory/Beal/ProbeCalculus/SaturationSamples.lean
++++ b/OAI/NumberTheory/Beal/ProbeCalculus/SaturationSamples.lean
+@@ -1,5 +1,5 @@
+ module
+ public import Mathlib.Data.Fintype.EquivFin
+-public import Mathlib.Basic.Countable.Defs
++public import Mathlib.Data.Countable.Defs
+ 
+ @[expose] public section
+--- a/OAI/NumberTheory/Beal/ProbeCalculus/ProbeElementary.lean
++++ b/OAI/NumberTheory/Beal/ProbeCalculus/ProbeElementary.lean
+@@ -55,5 +55,5 @@
+ 
+ theorem mk_ofBody {b : ∀ i, Body (L.lab i) (X i)} (h : Valid L b) :
+-    mk I (Raw.ofBody h) = ofBody L I b := by rw [ofBody, dite_eq_left h]
++    mk I (Raw.ofBody h) = ofBody L I b := by rw [ofBody, dif_pos h]
+ 
+ end Probe
+--- a/OAI/NumberTheory/Beal/ProbeCalculus/ProbeFocus.lean
++++ b/OAI/NumberTheory/Beal/ProbeCalculus/ProbeFocus.lean
+@@ -29,5 +29,5 @@
+ theorem res_focus (P : Probe L J X) (a : Plane) (h : J ≤ I) :
+     (P.focus I a).res J = P := by
+-  rw [focus, dite_eq_left h]
++  rw [focus, dif_pos h]
+   exact (surgery P _ h).choose_spec.1
+ 
+@@ -35,5 +35,5 @@
+     (k : K ≤ I) (hk : J.Apart K) :
+     (P.focus I a).res K = tap a := by
+-  rw [focus, dite_eq_left h]
++  rw [focus, dif_pos h]
+   exact ((surgery P _ h).choose_spec.2 K k hk).trans (res_tap _ k)
+ 
+--- a/OAI/NumberTheory/Beal/ProbeCalculus/ProbePack.lean
++++ b/OAI/NumberTheory/Beal/ProbeCalculus/ProbePack.lean
+@@ -150,5 +150,5 @@
+     · assumption
+     · exact valid_tap _
+-  have he : ∀ᶠ i in u, b' i = b i := h.mono fun _ hi => ite_eq_left hi
++  have he : ∀ᶠ i in u, b' i = b i := h.mono fun _ hi => if_pos hi
+   refine Eq.trans (pack_congr (Q := fun i => ofBody (L i) I (b' i))
+     (he.mono fun _ hi => by rw [hi])) ?_
+--- a/OAI/NumberTheory/Beal/Profile/Shape.lean
++++ b/OAI/NumberTheory/Beal/Profile/Shape.lean
+@@ -1,5 +1,5 @@
+ module
+ public import Mathlib.Algebra.Ring.Hom.Defs
+-public import Mathlib.Basic.Finite.Prod
++public import Mathlib.Data.Finite.Prod
+ 
+ @[expose] public section
+--- a/OAI/NumberTheory/Beal/Degree/Power.lean
++++ b/OAI/NumberTheory/Beal/Degree/Power.lean
+@@ -25,5 +25,5 @@
+   by_cases h : t = 0
+   · simp [h]
+-  · simpa only [scl, ite_eq_right h] using (L.onto _ (exp_pos (-t))).choose_spec
++  · simpa only [scl, if_neg h] using (L.onto _ (exp_pos (-t))).choose_spec
+ 
+ @[simp] theorem scl_ne_zero (t : ℝ) : L.scl t ≠ 0 :=
+@@ -194,5 +194,5 @@
+ theorem gen_series_card (L : PriceModel) (f : X → L.K) (h : pen 0 = 0) :
+     (series L f pen).Gen (fun i : Fin (Nat.card X) => L.scl (pen i.val) • f ^ i.val) := by
+-  rw [series, dite_eq_left h]
++  rw [series, dif_pos h]
+   exact gen_span ..
+ 
+@@ -229,5 +229,5 @@
+ 
+ theorem series_zero_pen (hf : ∀ x, L.av (f x) ≤ 1) :
+-    series L f 0 = power L f := (ite_eq_left hf).symm
++    series L f 0 = power L f := (if_pos hf).symm
+ 
+ theorem gen_power_card (hf : ∀ x, L.av (f x) ≤ 1) :
+@@ -254,10 +254,10 @@
+     exact (h.add h).le fun ij => by
+       simpa only [pow_add] using h.mem (ij.1+ij.2)
+-  · rw [power, ite_eq_right hf]; exact closed_zero
++  · rw [power, if_neg hf]; exact closed_zero
+ 
+ theorem Closed.power_le (h : M.Closed) (hf : f ∈ M.space) : power L f ≤ M := by
+   by_cases hb : ∀ x, L.av (f x) ≤ 1
+   · exact (gen_power hb).le fun i => h.pow_mem hf i
+-  · rw [power, ite_eq_right hb]
++  · rw [power, if_neg hb]
+     exact M.nonneg
+ 
+@@ -273,5 +273,5 @@
+       exact Submodule.zero_mem _
+     · exact const_mem _ _ (ha (Classical.ofNonempty))
+-  · exact ite_eq_right ha
++  · exact if_neg ha
+ 
+ @[simp] theorem power_zero (L : PriceModel) : power L (0 : X → L.K) = 0 := power_const L _
+@@ -299,5 +299,5 @@
+   · exact le_antisymm (power_smul_le hab.le hb)
+       (power_smul_le hab.ge (fun x => (eqv x).trans_le (hb x)))
+-  · rw [power, power, ite_eq_right hb, ite_eq_right]
++  · rw [power, power, if_neg hb, if_neg]
+     exact fun ha => hb (fun x => (eqv x).symm.trans_le (ha x))
+ 
+@@ -325,5 +325,5 @@
+   by_cases hf : ∀ x, L.av (f x) ≤ 1
+   · exact (closed_tap p).power_le ⟨hf,hp⟩
+-  · rw [power, ite_eq_right hf]; exact nonneg _
++  · rw [power, if_neg hf]; exact nonneg _
+ 
+ end Leg
+--- a/OAI/NumberTheory/Beal/Bose/SeedBasic.lean
++++ b/OAI/NumberTheory/Beal/Bose/SeedBasic.lean
+@@ -65,5 +65,5 @@
+     exact isIntegral_one)
+ 
+-@[simp] theorem teich_zero : teich A (0 : Fin (q p n)) = 0 := ite_eq_left rfl
++@[simp] theorem teich_zero : teich A (0 : Fin (q p n)) = 0 := if_pos rfl
+ 
+ theorem teich_pow (x : Fin (q p n)) : teich A x ^ q p n = teich A x := by
+--- a/OAI/NumberTheory/Beal/SectorTap/Definitions.lean
++++ b/OAI/NumberTheory/Beal/SectorTap/Definitions.lean
+@@ -68,10 +68,10 @@
+     (tapMod c d m x : Read L (fun _ => A)) =
+       (Probe.mask (I := c.I) c.J 0 (up d)).read (fun _ y => modO m (x y)) := by
+-  rw [tapMod, dite_eq_right (NeZero.ne m)]
++  rw [tapMod, dif_neg (NeZero.ne m)]
+ 
+ theorem tapMod_exact (c : Cut) (d : ℝ) (x : X → 𝓞 K) :
+     (tapMod c d 0 x : Read L (fun _ => A)) =
+       (Probe.mask (I := c.I) c.J 0 (up d)).read (fun i y => modO (SectorTap.seq u i) (x y)) := by
+-  rw [tapMod, dite_eq_left rfl]
++  rw [tapMod, dif_pos rfl]
+ 
+ end Read
+--- a/OAI/NumberTheory/Beal/ScaledModel/ProfileClosure.lean
++++ b/OAI/NumberTheory/Beal/ScaledModel/ProfileClosure.lean
+@@ -193,5 +193,5 @@
+     rcases le_or_gt (g r) 0 with hn | hp
+     · exact le_max_of_le_left hn
+-    · apply le_max_of_le_right; rw [ef' r hr, ite_eq_left hp, add_sub_cancel_right]
++    · apply le_max_of_le_right; rw [ef' r hr, if_pos hp, add_sub_cancel_right]
+   rw [e]
+   refine sum fun i hi => (hx i hi).smul_boost (hf i hi) hf' ?_
+--- a/OAI/NumberTheory/Beal/Spectral/Basic.lean
++++ b/OAI/NumberTheory/Beal/Spectral/Basic.lean
+@@ -144,5 +144,5 @@
+     v.abv (x * i) ≤ v.abv x := by
+   rw [map_mul]
+-  exact mul_le_of_le_one_right (v.abv.nonneg _) (v.isNonarchimedean.apply_intCast_le_one (map_zero_le v.abv 1) (map_one v.abv) v.abv.map_neg)
++  exact mul_le_of_le_one_right (v.abv.nonneg _) (v.isNonarchimedean.apply_intCast_le_one)
+ 
+ theorem abv_pivot_le (F : Flag) (v : FinPlace K) (z : Fin 2 → K) :
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Product.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Product.lean
+@@ -245,5 +245,5 @@
+   have hf : HasFiniteSupport (fun u => if u = v then (1 : ℝ) else 0) :=
+     (Set.finite_singleton v).subset fun u hu =>
+-      of_not_not fun h => hu (ite_eq_right (show u ≠ v from h))
++      of_not_not fun h => hu (if_neg (show u ≠ v from h))
+   have hh := weighted_comap i hf
+   rw [finsum_eq_single (fun v' : Place K => _) v (by intros; simp_all)] at hh
+@@ -285,5 +285,5 @@
+   refine le_trans ?_ (single_le_finsum v ?_ ?_)
+   · simp
+-  · exact (finite_base K v.base).subset fun u hu => of_not_not fun h => hu (ite_eq_right h)
++  · exact (finite_base K v.base).subset fun u hu => of_not_not fun h => hu (if_neg h)
+   · intro u
+     split
+@@ -307,5 +307,5 @@
+     (∑ v : InfinitePlace K, (inf v).weight) = 1 := by
+   have hf : HasFiniteSupport (fun w : Place K => if w.base = none then w.weight else 0) :=
+-    (finite_base K none).subset fun w hw => of_not_not fun h => hw (ite_eq_right h)
++    (finite_base K none).subset fun w hw => of_not_not fun h => hw (if_neg h)
+   rw [← sum_weight_base K none, finsum_split hf]
+   simp
+--- a/OAI/NumberTheory/Beal/Weighted.lean
++++ b/OAI/NumberTheory/Beal/Weighted.lean
+@@ -54,5 +54,5 @@
+ lemma le (hf : Total f a) (hg : Total g b) (h : ∀ v, f v ≤ g v) : a ≤ b := by
+   rw [← hf.eq, ← hg.eq]
+-  exact finsum_le_finsum hf.finite' hg.finite' fun v ↦
++  exact finsum_le_finsum' hf.finite' hg.finite' fun v ↦
+     mul_le_mul_of_nonneg_left (h v) v.place.weight_pos.le
+ 
+@@ -118,5 +118,5 @@
+     · simpa [wsum] using hp
+     · exact h.mul_right Place.weight
+-  · exact (Place.finite_base K none).subset (fun v hv ↦ Classical.byContradiction fun hn ↦ hv (ite_eq_right hn))
++  · exact (Place.finite_base K none).subset (fun v hv ↦ Classical.byContradiction fun hn ↦ hv (if_neg hn))
+ 
+ lemma tendsto_wsum {ι : Type*} {l : Filter ι} {g : ι → FinPlace K → ℝ}
+--- a/OAI/NumberTheory/Beal/Rate/Ladder.lean
++++ b/OAI/NumberTheory/Beal/Rate/Ladder.lean
+@@ -47,13 +47,13 @@
+ theorem f_core {i} (hl : -cap ≤ i) (hh : i ≤ cap) :
+     f s i = i * step s := by
+-  rw [f, dite_eq_right hh.not_gt, dite_eq_right hl.not_gt]
++  rw [f, dif_neg hh.not_gt, dif_neg hl.not_gt]
+ 
+ theorem f_tail {i} (hi : cap < i) :
+-    f s i = exp (f s (i-cap)) := by rw [f, dite_eq_left hi]
++    f s i = exp (f s (i-cap)) := by rw [f, dif_pos hi]
+ 
+ theorem f_low {i} (hi : i < -cap) :
+     f s i = -exp (f s (-i-cap)) := by
+   have hh : ¬ cap < i := by have := cap_pos; omega
+-  rw [f, dite_eq_right hh, dite_eq_left hi]
++  rw [f, dif_neg hh, dif_pos hi]
+ 
+ @[simp] theorem f_zero : f s 0 = 0 := by
+--- a/OAI/NumberTheory/Beal/Gauss/PriceAt.lean
++++ b/OAI/NumberTheory/Beal/Gauss/PriceAt.lean
+@@ -51,5 +51,5 @@
+     | empty => simp
+     | insert i s _ ih => rw [Finset.sup_insert, Finset.sup_insert, (scaleBot_mono ha.le).map_sup, ih]
+-  simp only [soft, ite_eq_right hw, ite_eq_right (mul_ne_zero ha.ne' hw), scaleBot_scaleBot,
++  simp only [soft, if_neg hw, if_neg (mul_ne_zero ha.ne' hw), scaleBot_scaleBot,
+     mul_inv_rev, inv_mul_cancel_right₀ ha.ne']
+ 
+@@ -58,5 +58,5 @@
+   rcases hx.eq_or_lt with hx | hx
+   · subst x; simp [Real.zero_rpow ha.ne']
+-  simp only [logBot, ite_eq_right hx.ne', ite_eq_right (Real.rpow_pos_of_pos hx a).ne', Real.log_rpow hx,
++  simp only [logBot, if_neg hx.ne', if_neg (Real.rpow_pos_of_pos hx a).ne', Real.log_rpow hx,
+     scaleBot_coe]
+ 
+@@ -66,5 +66,5 @@
+     Flat.width (s.image (g • ·)) = g * Flat.width s := by
+   by_cases hs : s.Nonempty
+-  · rw [Flat.width, dite_eq_left (hs.image _), Flat.width, dite_eq_left hs, mul_left_comm g,
++  · rw [Flat.width, dif_pos (hs.image _), Flat.width, dif_pos hs, mul_left_comm g,
+       ← MeasureTheory.integral_const_mul g]
+     simp only [Finset.sup'_image, Function.comp_def, real_inner_smul_right, Finset.mul₀_sup' hg]
+--- a/OAI/NumberTheory/Beal/Mean/Basic.lean
++++ b/OAI/NumberTheory/Beal/Mean/Basic.lean
+@@ -1,5 +1,5 @@
+ module
+ 
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ public import Mathlib.Algebra.BigOperators.Pi
+ public import Mathlib.Algebra.Module.LinearMap.Basic
+--- a/OAI/NumberTheory/Beal/Bose/Shears.lean
++++ b/OAI/NumberTheory/Beal/Bose/Shears.lean
+@@ -196,5 +196,5 @@
+     (approxStage L i y).val = y := by
+   unfold approxStage
+-  rw [dite_eq_left hy]
++  rw [dif_pos hy]
+ 
+ omit [Costs] in
+--- a/OAI/NumberTheory/Beal/Bose/ResidueLabels.lean
++++ b/OAI/NumberTheory/Beal/Bose/ResidueLabels.lean
+@@ -48,5 +48,5 @@
+   refine le_antisymm (le j) ?_
+   rw [← e', ← mul_prod_erase _ _ (mem_erase.mpr ⟨hij.symm, mem_univ j⟩)]
+-  exact mul_le_of_le_one_right (L.av.nonneg _) (prod_le_one₀ (fun _ _ => L.av.nonneg _)
++  exact mul_le_of_le_one_right (L.av.nonneg _) (prod_le_one (fun _ _ => L.av.nonneg _)
+     (fun _ _ => le _))
+ 
+@@ -58,10 +58,10 @@
+   obtain ⟨i, hi⟩ : ∃ i, L.av (z - x i) < 1 := by
+     by_contra! hn
+-    exact hz.not_ge (one_le_prod₀ (fun i _ => hn i))
++    exact hz.not_ge (one_le_prod (fun i _ => hn i))
+   use i
+   rw [prod_eq_single i]
+   · intro j _ hji
+     rw [← sub_add_sub_cancel z (x i) (x j),
+-      L.ultra.add_eq_right_of_lt (AbsoluteValue.map_neg _) (by rwa [h.sep hji.symm]), h.sep hji.symm]
++      L.ultra.add_eq_right_of_lt (by rwa [h.sep hji.symm]), h.sep hji.symm]
+   · simp
+ 
+@@ -101,5 +101,5 @@
+       (L.mem_O_of_isIntegral (teich_integral' emb n i)) (q p n - 1))
+     rw [map_sub, derivative_X_pow, derivative_X, eval_sub, eval_one, eval_mul, eval_pow, eval_X,
+-      eval_C, sub_eq_add_neg, L.ultra.add_eq_right_of_lt (AbsoluteValue.map_neg _)]
++      eval_C, sub_eq_add_neg, L.ultra.add_eq_right_of_lt]
+     · simp
+     · rw [map_mul, L.av.map_neg, map_one]
+@@ -254,5 +254,5 @@
+     rw [L.av.map_neg, map_mul, h]
+     exact (mul_le_of_le_one_right (L.av.nonneg _) (L.lift_av z)).trans_lt L.av_p_lt
+-  rw [sub_eq_add_neg _ (p.val * L.lift i z), L.ultra.add_eq_left_of_lt (AbsoluteValue.map_neg _) lt, h] at eq
++  rw [sub_eq_add_neg _ (p.val * L.lift i z), L.ultra.add_eq_left_of_lt lt, h] at eq
+   exact (L.threshold_lt i).not_ge eq
+ 
+@@ -268,5 +268,5 @@
+       rw [L.av.map_neg]
+       exact lt_of_le_of_lt (max_le (L.lift_red_sub hx) (L.lift_red_sub hy)) (L.threshold_lt i))
+-  rw [show a-b = x-y + ((a-x) - (b-y)) by ring, L.ultra.add_eq_left_of_lt (AbsoluteValue.map_neg _) lt, h]
++  rw [show a-b = x-y + ((a-x) - (b-y)) by ring, L.ultra.add_eq_left_of_lt lt, h]
+ 
+ private theorem choose_eventually {α : Type*} {u : Filter α} {X : α → Type*}
+--- a/OAI/NumberTheory/Beal/Bose/SeedTest.lean
++++ b/OAI/NumberTheory/Beal/Bose/SeedTest.lean
+@@ -106,5 +106,5 @@
+   apply hz.congr'
+   filter_upwards [hcut.eventually (eventually_gt_atTop p.val)] with i hi
+-  rw [Seed.loss, ite_eq_left (show p.val < cutoff (b i) from hi)]
++  rw [Seed.loss, if_pos (show p.val < cutoff (b i) from hi)]
+   rfl
+ 
+--- a/OAI/NumberTheory/Beal/Bose/Branch.lean
++++ b/OAI/NumberTheory/Beal/Bose/Branch.lean
+@@ -94,5 +94,5 @@
+ private theorem good_int (k : ℕ) : L.av ((p.val*k+1 : ℕ) : B) = 1 := by
+   have hk : L.av (k : B) ≤ 1 := L.av_le_one (natCast_mem L.O _)
+-  rw [Nat.cast_add, Nat.cast_one, Nat.cast_mul, L.ultra.add_eq_right_of_lt (AbsoluteValue.map_neg _), map_one]
++  rw [Nat.cast_add, Nat.cast_one, Nat.cast_mul, L.ultra.add_eq_right_of_lt, map_one]
+   rw [map_mul, map_one]
+   exact lt_of_le_of_lt (mul_le_of_le_one_right (L.av.nonneg _) hk) L.av_p_lt
+--- a/OAI/NumberTheory/Beal/Bose/Measure.lean
++++ b/OAI/NumberTheory/Beal/Bose/Measure.lean
+@@ -22,5 +22,5 @@
+ 
+ private theorem cdf_eq (h : Radial F) (x : ℝ) : cdf F x = deriv F x := by
+-  rw [cdf, dite_eq_left h.mono_deriv, Monotone.stieltjesFunction_eq]
++  rw [cdf, dif_pos h.mono_deriv, Monotone.stieltjesFunction_eq]
+   exact h.cont_deriv.continuousAt.continuousWithinAt.rightLim_eq
+ 
+@@ -133,5 +133,5 @@
+ theorem integral_hinge (h : Radial F) (a : ℝ) (hb : 0 < b) (hs : 0 < s) :
+     ∫ r, max (a - s / r) 0 ∂(zoom F b) = (s/b) * F (a / (s/b)) := by
+-  rw [zoom, ite_eq_left hb, integral_map (by fun_prop) (by fun_prop)]
++  rw [zoom, if_pos hb, integral_map (by fun_prop) (by fun_prop)]
+   simp_rw [fun x => hinge_id a x (div_pos hs hb)]
+   rw [integral_const_mul, h.hinge_eq]
+@@ -143,5 +143,5 @@
+ theorem zoom_eq (h : Radial F) (hb : 0 < b) :
+     zoom F b = (ν F b).map (fun x => exp (-x)) := by
+-  rw [zoom, ite_eq_left hb, ν, Measure.map_map (by fun_prop) (by fun_prop)]
++  rw [zoom, if_pos hb, ν, Measure.map_map (by fun_prop) (by fun_prop)]
+   apply Measure.map_congr
+   filter_upwards [h.pos] with x hx
+@@ -203,5 +203,5 @@
+   · rw [h.zoom_eq hb, negExp_eq]
+     exact Measure.map_mono (h.ν_le hb) negExp_me.measurable
+-  · rw [zoom, ite_eq_right hb]
++  · rw [zoom, if_neg hb]
+     exact bot_le
+ 
+--- a/OAI/NumberTheory/Beal/Mean/Regular.lean
++++ b/OAI/NumberTheory/Beal/Mean/Regular.lean
+@@ -1,4 +1,4 @@
+ module
+-import Mathlib.Topology.Algebra.Group.ContinuousDiv
++import Mathlib.Topology.Algebra.Group.Basic
+ public import OAI.NumberTheory.Beal.Mean.Basic
+ public import Mathlib.Topology.Algebra.Ring.Real
+--- a/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Coefficient.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Coefficient.lean
+@@ -10,7 +10,5 @@
+ variable {σ R : Type*} [CommSemiring R]
+ 
+-/-- Extract a coefficient with the exponent before the polynomial. -/
+-public abbrev coeff (m : σ →₀ ℕ) (p : MvPolynomial σ R) : R :=
+-  AddMonoidAlgebra.coeff p m
++-- Mathlib 4.33 already supplies this argument order for MvPolynomial.coeff.
+ 
+ public theorem coeff_add_apply (m : σ →₀ ℕ) (p q : MvPolynomial σ R) :
+--- a/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Support.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/MvPolynomial/Support.lean
+@@ -101,5 +101,5 @@
+   revert h
+   clear hd h
+-  generalize AddMonoidAlgebra.coeff p d = a
++  generalize coeff d p = a
+   induction d using Finsupp.induction_single_one generalizing e with
+   | zero =>
+--- a/OAI/NumberTheory/Beal/Gauss/BatchArch.lean
++++ b/OAI/NumberTheory/Beal/Gauss/BatchArch.lean
+@@ -64,5 +64,5 @@
+     Fam.total_batch_encode T.gears (T.listen_sep R r) w hw q
+   rw [e, map_prod, norm_prod]
+-  apply (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j _ => hb (w j) (q j))).trans
++  apply (Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun j _ => hb (w j) (q j))).trans
+   rw [← Real.exp_sum, Real.exp_le_exp, Finset.expect_eq_sum_div_card,
+     Finset.card_univ, ← Nat.card_eq_fintype_card]
+@@ -81,5 +81,5 @@
+     rw [map_prod, norm_prod]
+     exact hb j x k
+-  apply (Finset.prod_le_prod₀ (fun _ _ => anorm_nonneg ..)
++  apply (Finset.prod_le_prod (fun _ _ => anorm_nonneg ..)
+     (fun j _ => batch_bound R r _ _ hs (b j) (hk j))).trans
+   rw [← Real.exp_sum, Real.exp_le_exp, Finset.sum_add_distrib, Finset.sum_const,
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Approx.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Approx.lean
+@@ -227,6 +227,6 @@
+ def radius : FracIdeal K →*₀ ℝ where
+   toFun I := if I = 0 then 0 else v.step ^ (- count K v I)
+-  map_zero' := ite_eq_left rfl
+-  map_one' := by rw [ite_eq_right one_ne_zero, count_one, neg_zero, zpow_zero]
++  map_zero' := if_pos rfl
++  map_one' := by rw [if_neg one_ne_zero, count_one, neg_zero, zpow_zero]
+   map_mul' I J := by
+     rcases eq_or_ne I 0 with rfl | hI
+@@ -234,9 +234,9 @@
+     rcases eq_or_ne J 0 with rfl | hJ
+     · simp
+-    rw [ite_eq_right (mul_ne_zero hI hJ), ite_eq_right hI, ite_eq_right hJ, count_mul K v hI hJ,
++    rw [if_neg (mul_ne_zero hI hJ), if_neg hI, if_neg hJ, count_mul K v hI hJ,
+       neg_add, zpow_add₀ v.step_pos.ne']
+ 
+ lemma radius_eq (hI : I ≠ 0) : v.radius I = v.step ^ (- count K v I) :=
+-  ite_eq_right hI
++  if_neg hI
+ 
+ lemma radius_pos (hI : I ≠ 0) : 0 < v.radius I := by
+@@ -316,6 +316,6 @@
+   have hR v : 0 < R v := by
+     by_cases hv : v ∈ s
+-    · exact (lt_min (half_pos (hε v hv)) (v.radius_pos hI)).trans_le (ite_eq_left hv).symm.le
+-    · exact (v.radius_pos hI).trans_le (ite_eq_right hv).symm.le
++    · exact (lt_min (half_pos (hε v hv)) (v.radius_pos hI)).trans_le (if_pos hv).symm.le
++    · exact (v.radius_pos hI).trans_le (if_neg hv).symm.le
+   have hs' : ∀ᶠ v in cofinite, v ∉ s := by simpa [eventually_cofinite]
+   obtain ⟨x,hx⟩ := strong_approx a ha' hR (by
+--- a/OAI/NumberTheory/Beal/Gauss/Descent.lean
++++ b/OAI/NumberTheory/Beal/Gauss/Descent.lean
+@@ -116,5 +116,5 @@
+   refine hP.trans (add_le_add (Finset.sum_le_sum fun v _ => ?_) le_rfl)
+   rw [← mul_neg, neg_sub, ← weight_above j v, Finset.sum_mul,
+-    show p v.val = q v from dite_eq_left v.property]
++    show p v.val = q v from dif_pos v.property]
+   exact Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_left
+     (sub_le_sub (hw v z) le_rfl) z.val.place.weight_pos.le
+--- a/OAI/NumberTheory/Beal/Gauss/Generic.lean
++++ b/OAI/NumberTheory/Beal/Gauss/Generic.lean
+@@ -123,5 +123,5 @@
+   have hp : 0 < v (term i t) := (hnon.trans_lt hi).trans_le (ht d)
+   change c < v (∑ t, term i t)
+-  rw [hv.apply_sum_eq_of_lt (term i) v.map_neg (Finset.mem_univ t)
++  rw [hv.apply_sum_eq_of_lt (l := term i) (fun x => (v.map_neg x).symm) (Finset.mem_univ t)
+     (fun s _ h => lt_of_le_of_ne (ht s) (hdist t s h.symm hp).symm)]
+   exact hi.trans_le (ht d)
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean
+@@ -268,5 +268,5 @@
+ 
+ instance : Nonempty Stage := by
+-  have := adjoin.finiteDimensional (Complex.isIntegral_I ℚ)
++  have := adjoin.finiteDimensional Complex.isIntegral_rat_I
+   exact ⟨⟨ℚ⟮Complex.I⟯, mem_adjoin_simple_self _ _⟩⟩
+ 
+@@ -294,5 +294,5 @@
+   have h (x : K) : σ (j x) ∈ s.field :=
+     (hr.trans hs) (show f x ∈ f.fieldRange from ⟨x, rfl⟩)
+-  exact ⟨(σ.comp j).codRestrict _ h, funext fun x => dite_eq_left (h x)⟩
++  exact ⟨(σ.comp j).codRestrict _ h, funext fun x => dif_pos (h x)⟩
+ 
+ instance (s : Stage) : NumberField s.field.toSubfield :=
+--- a/OAI/NumberTheory/Transcendence/Tensor/Flat/Upgrade.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Flat/Upgrade.lean
+@@ -165,5 +165,5 @@
+   · simp only [tpi_apply, norm_prod, Real.rpow_sum_of_pos (by norm_num : (0:ℝ)<2)]
+     rw [← Fintype.prod_sum (fun i y => ‖(r i).k (x i, y)‖)]
+-    exact Finset.prod_le_prod₀ (fun _ _ => by positivity) fun i _ => (r i).amp _
++    exact Finset.prod_le_prod (fun _ _ => by positivity) fun i _ => (r i).amp _
+   · simp only [tpi_apply, ← Finset.prod_mul_distrib]
+     rw [← Fintype.prod_sum (fun i x => (f i).T x * (r i).k (x, z i))]
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/HeightProfile.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/HeightProfile.lean
+@@ -33,5 +33,5 @@
+ 
+ private lemma fee_empty [IsEmpty X] (L : Layout Plane X) (T) :
+-    fee v L T = ⊥ := ite_eq_right (not_nonempty_iff.mpr inferInstance)
++    fee v L T = ⊥ := if_neg (not_nonempty_iff.mpr inferInstance)
+ 
+ variable [Finite X]
+@@ -40,9 +40,9 @@
+   rcases isEmpty_or_nonempty X with h | h
+   · exact fee_empty ..
+-  · rw [fee, ite_eq_left h, v.zero, logBot_zero]
++  · rw [fee, if_pos h, v.zero, logBot_zero]
+ 
+ private lemma exp_fee [Nonempty X] (L : Layout Plane X) (T) :
+     expBot (fee v L T) = v.ρ L T := by
+-  rw [fee, ite_eq_left (by infer_instance), expBot_logBot (v.nonneg ..)]
++  rw [fee, if_pos (by infer_instance), expBot_logBot (v.nonneg ..)]
+ 
+ private lemma fee_eq_log (L : Layout Plane X) {T : X → ℂ} (h : T ≠ 0) :
+@@ -50,5 +50,5 @@
+   have : Nonempty X := (Function.ne_iff.mp h).nonempty
+   have hpos := zero_lt_one.trans_le (v.one_le L h)
+-  rw [fee, ite_eq_left this, logBot_of_ne_zero hpos.ne']
++  rw [fee, if_pos this, logBot_of_ne_zero hpos.ne']
+ 
+ private def flex : FlexPrice Plane (trivAV ℂ) where
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Basic.lean
+@@ -23,7 +23,7 @@
+ /-! ## Archimedean losses -/
+ 
+-lemma arch_eq {v : P} (h : IsArch v) (c : ℝ) : arch v c = c := ite_eq_left h
+-
+-lemma arch_eq_zero {v : P} (h : ¬IsArch v) (c : ℝ) : arch v c = 0 := ite_eq_right h
++lemma arch_eq {v : P} (h : IsArch v) (c : ℝ) : arch v c = c := if_pos h
++
++lemma arch_eq_zero {v : P} (h : ¬IsArch v) (c : ℝ) : arch v c = 0 := if_neg h
+ 
+ @[simp] lemma arch_zero (v : P) : arch v 0 = 0 := by simp [arch]
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Det.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Det.lean
+@@ -81,5 +81,5 @@
+     (exp_pos _).le (fun σ => ?_)).trans ?_
+   · rw [α.map_units_int_smul, map_prod]
+-    refine (Finset.prod_le_prod₀ (fun _ _ => α.nonneg _) (fun i _ => h (σ i) i)).trans ?_
++    refine (Finset.prod_le_prod (fun _ _ => α.nonneg _) (fun i _ => h (σ i) i)).trans ?_
+     rw [← exp_sum, Finset.sum_add_distrib, Equiv.sum_comp σ]
+   · rw [← exp_add, exp_le_exp, Fintype.card_perm, add_comm, ← arch_const_mul]
+@@ -314,5 +314,5 @@
+ theorem cost_eq (b : Basis ι K V) : cost g = mean (fun v => logDet v (g v) b) := by
+   have : FiniteDimensional K V := b.equivFun.symm.finiteDimensional
+-  rw [cost, dite_eq_left this]
++  rw [cost, dif_pos this]
+   let a := Module.finBasis K V
+   let b' := b.reindex (b.indexEquiv a)
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/NFLaws.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/NFLaws.lean
+@@ -75,6 +75,6 @@
+     intro v
+     by_cases h : v.base = none
+-    · rw [ite_eq_left h, arch_eq h]
+-    · rw [ite_eq_right h, arch_eq_zero h, mul_zero, zero_mul]
++    · rw [if_pos h, arch_eq h]
++    · rw [if_neg h, arch_eq_zero h, mul_zero, zero_mul]
+   product_formula := Place.product_formula
+   mean_mono hf hg h := hasSum_le
+@@ -95,5 +95,5 @@
+   choose c hc using h
+   exact ⟨fun v => if R v 0 then 0 else c v, light_iff_eventually.mpr
+-    (he.mono fun v hv => ite_eq_left hv), fun v => by beta_reduce; split <;> [assumption; exact hc v]⟩
++    (he.mono fun v hv => if_pos hv), fun v => by beta_reduce; split <;> [assumption; exact hc v]⟩
+ 
+ /-! ## The `Good` predicate via agreement at almost all places -/
+--- a/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Lattice.lean
+@@ -32,5 +32,5 @@
+   change (s ∩ L.toAddSubgroup).Finite
+   exact Metric.finite_isBounded_inter_isClosed DiscreteTopology.isDiscrete hs
+-    AddSubgroup.isClosed_of_discreteTopology
++    AddSubgroup.isClosed_of_discrete
+ 
+ section
+--- a/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Geometry/Count.lean
+@@ -95,5 +95,5 @@
+       ∏ i ∈ s, max 1 (2 * q i) := by
+   rw [← Finset.prod_const, Finset.prod_filter, ← Finset.prod_mul_distrib]
+-  refine Finset.prod_le_prod₀ (fun i _ => by split <;> positivity) (fun i _ => ?_)
++  refine Finset.prod_le_prod (fun i _ => by split <;> positivity) (fun i _ => ?_)
+   split
+   next h => rw [max_eq_right h]; exact le_max_right ..
+@@ -121,5 +121,5 @@
+     rw [Finset.filter_false_of_mem (fun i hi => (hn i hi).not_ge), Finset.card_empty, zero_mul] at h
+     exact (bound_zero (hB t) (Nat.eq_zero_of_le_zero h)).mono
+-      (one_le_pow₀ (Finset.one_le_prod₀ (fun _ _ => le_max_left ..)))
++      (one_le_pow₀ (Finset.one_le_prod (fun _ _ => le_max_left ..)))
+   | succ n ih =>
+     specialize ih (half t) (fun i hi => by
+@@ -143,5 +143,5 @@
+     (h : ∀ a : ι → K, (∀ i, a i ∈ u i) → (∑ i, a i • b i) ∈ S) :
+     ∏ i, q i ≤ S.ncard := by
+-  refine (Finset.prod_le_prod₀ (fun i _ => hq i) (fun i _ => hu i)).trans ?_
++  refine (Finset.prod_le_prod (fun i _ => hq i) (fun i _ => hu i)).trans ?_
+   rw [← Nat.cast_prod, Nat.cast_le, ← Fintype.card_piFinset, Set.ncard_eq_toFinset_card S hS]
+   exact Finset.card_le_card_of_injOn b.equivFun.symm
+@@ -265,5 +265,5 @@
+   nth_rw 2 [← Finset.card_range (finrank ℝ E)]
+   rw [← Finset.prod_const, ← Finset.prod_mul_distrib]
+-  refine Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun i _ => ?_)
++  refine Finset.prod_le_prod (fun _ _ => by positivity) (fun i _ => ?_)
+   rw [mul_div_assoc]
+   exact max_le (one_le_mul_of_one_le_of_one_le hc (le_max_left ..))
+@@ -443,7 +443,7 @@
+   rw [← e, Set.ncard_image_of_injective _ Subtype.val_injective,
+     tsum_eq_sum (s := ht.toFinset)
+-      (fun x hx => ite_eq_right (fun h : (x:E) ∈ s => hx (ht.mem_toFinset.mpr h)))]
++      (fun x hx => if_neg (fun h : (x:E) ∈ s => hx (ht.mem_toFinset.mpr h)))]
+   rw [Set.ncard_eq_toFinset_card t ht, ← nsmul_eq_mul, ← Finset.sum_const]
+-  exact Finset.sum_congr rfl (fun x hx => ite_eq_left (ht.mem_toFinset.mp hx))
++  exact Finset.sum_congr rfl (fun x hx => if_pos (ht.mem_toFinset.mp hx))
+ 
+ theorem measure_compare {n} (hn : finrank ℝ E = n)
+@@ -568,5 +568,5 @@
+       one_mul, Finset.abs_prod]
+     simp_rw [Basis.toMatrix_apply, Pi.basisFun_repr]
+-    exact Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) (fun i _ => norm_le_pi_norm (x i) (σ i))
++    exact Finset.prod_le_prod (fun _ _ => abs_nonneg _) (fun i _ => norm_le_pi_norm (x i) (σ i))
+   · rw [nsmul_eq_mul, Finset.card_univ, card_perm]
+     gcongr
+@@ -579,5 +579,5 @@
+   have hm : ∏ i, latticeMin L (e i) = prodMin L (card ι) :=
+     (e.prod_comp (fun i => latticeMin L i.val)).trans (Fin.prod_univ_eq_prod_range ..)
+-  refine (det_le x).trans ((mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀
++  refine (det_le x).trans ((mul_le_mul_of_nonneg_left (Finset.prod_le_prod
+     (fun _ _ => norm_nonneg _) (fun i _ => h i)) (k_pos ..).le).trans ?_)
+   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, hm,
+@@ -740,5 +740,5 @@
+     have hdlo : δ^n ≤ prodMin L n := by
+       exact (show δ ^ n = ∏ _ ∈ Finset.range n, δ from by simp).trans_le
+-        (Finset.prod_le_prod₀ (fun _ _ => hδ.le) hl)
++        (Finset.prod_le_prod (fun _ _ => hδ.le) hl)
+     have hu (i) (hi : i ∈ Finset.range n) : latticeMin L i ≤ C*d / δ^(n-1) := by
+       refine (le_div_iff₀ (pow_pos hδ _)).mpr (le_trans ?_ hprod)
+@@ -747,5 +747,5 @@
+       rw [show n-1 = ((Finset.range n).erase i).card by rw [Finset.card_erase_of_mem hi,
+         Finset.card_range], ← Finset.prod_const]
+-      exact Finset.prod_le_prod₀ (fun _ _ => hδ.le)
++      exact Finset.prod_le_prod (fun _ _ => hδ.le)
+         (fun j hj => hl j (Finset.mem_erase.mp hj).2)
+     let e := Fintype.equivFin ι
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Operations.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Operations.lean
+@@ -192,4 +192,5 @@
+     BddAbove (Set.range (fun r : Candidates v g h => r.val z)) := by
+   induction z with
++  | zero => exact ⟨0, by rintro _ ⟨r,rfl⟩; exact r.2.1.map_zero.le⟩
+   | tmul x y => exact ⟨g x * h y, by rintro _ ⟨r, rfl⟩; exact r.2.2 ..⟩
+   | add x y hx hy =>
+@@ -228,4 +229,5 @@
+   · simp only [zero_mul] at hb ⊢
+     induction z with
++    | zero => exact hr.map_zero.le
+     | tmul x y => exact hb ..
+     | add x y hx hy => exact (hr.add_le ..).trans (add_nonpos hx hy)
+@@ -325,4 +327,5 @@
+     l (evalLeft f z) = f (evalRight l z) := by
+   induction z with
++  | zero => simp
+   | tmul => simp [mul_comm]
+   | add x y hx hy => simp only [map_add, hx, hy]
+@@ -331,4 +334,5 @@
+     ∑ i, (b i ⊗ₜ evalLeft (b.coord i) z) = z := by
+   induction z with
++  | zero => simp
+   | tmul =>
+     simp only [evalLeft_tmul, Basis.coord_apply, ← TensorProduct.smul_tmul,
+@@ -340,4 +344,5 @@
+     ∑ i, (evalRight (b.coord i) z ⊗ₜ b i) = z := by
+   induction z with
++  | zero => simp
+   | tmul =>
+     simp only [evalRight_tmul, Basis.coord_apply, TensorProduct.smul_tmul,
+--- a/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Gauge/Minkowski.lean
+@@ -447,5 +447,5 @@
+     filter_upwards [hF.eventually, (light_arch s).eventually,
+       (light_arch (exp t / 2)).eventually] with v h1 h2 h3
+-    exact ite_eq_left ((h v).trans (by simp [B, h1, h2, h3]))
++    exact if_pos ((h v).trans (by simp [B, h1, h2, h3]))
+   obtain ⟨u, hcard, hu⟩ := hg.cover_smul hE hx ht c hcf
+   have inj : Function.Injective (fun b : K => z + b • x) :=
+--- a/OAI/NumberTheory/Transcendence/Arith/Place/Budget.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Place/Budget.lean
+@@ -171,5 +171,5 @@
+     rw [hn, Nat.cast_mul, map_mul, mul_right_comm]
+     exact (mul_le_of_le_one_left (w.abv.nonneg _) (hd' w)).trans
+-      (w.isNonarchimedean.apply_natCast_le_one (map_zero_le w.abv 1) (map_one w.abv))
++      (w.isNonarchimedean.apply_natCast_le_one)
+ 
+ end FinPlace
+@@ -194,5 +194,5 @@
+   exact (le_self_pow₀ (hR _) (inf z).deg_pos.ne').trans
+     (le_mul_of_one_le_right ((one_le_pow₀ (hR _)).trans' zero_le_one)
+-      (Finset.one_le_prod₀ fun _ _ => one_le_pow₀ (hR _)))
++      (Finset.one_le_prod fun _ _ => one_le_pow₀ (hR _)))
+ 
+ variable (v : Place K) {x : ι → K}
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Arithmetic.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Arithmetic.lean
+@@ -100,7 +100,7 @@
+   refine (mul_le_mul_of_nonneg_left hx (v.abv.nonneg _)).trans ((le_div_iff₀ (hM v)).mp ?_)
+   by_cases hv : v = w
+-  · rw [ite_eq_left hv, ← neg_sub, map_neg_eq_map]
++  · rw [if_pos hv, ← neg_sub, map_neg_eq_map]
+     exact (hone v hv).le
+-  · rw [ite_eq_right hv, zero_sub, map_neg_eq_map]
++  · rw [if_neg hv, zero_sub, map_neg_eq_map]
+     exact hoff v hv
+ 
+@@ -127,10 +127,10 @@
+         · simp
+         · intro w _ hw
+-          rw [ite_eq_right (fun e => hw (Subtype.ext e.symm)), zero_mul]
++          rw [if_neg (fun e => hw (Subtype.ext e.symm)), zero_mul]
+         · simp
+       rw [hy]
+       exact h ⟨v, hv⟩ x
+     · have hy : y = 0 := Finset.sum_eq_zero (fun w _ => by
+-        rw [ite_eq_right (show v ≠ w from fun e => hv (e ▸ w.property)), zero_mul])
++        rw [if_neg (show v ≠ w from fun e => hv (e ▸ w.property)), zero_mul])
+       rw [hy, sub_zero, hr v hv, exp_zero]
+       exact (FinPlace.isIntegral_iff _).mp (hi x) v
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Amp.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Amp.lean
+@@ -88,5 +88,5 @@
+     refine le_trans ?_ (exp_le_exp.mpr (cost_low hf hd))
+     rw [← sum_letters, exp_sum, tpi_apply, map_prod]
+-    refine Finset.prod_le_prod₀ (fun _ _ => v.abv.nonneg _) (fun i _ => ?_)
++    refine Finset.prod_le_prod (fun _ _ => v.abv.nonneg _) (fun i _ => ?_)
+     cases f i
+     · exact hE _
+@@ -108,5 +108,5 @@
+       refine le_trans ?_ (exp_le_exp.mpr (hr f hf))
+       rw [← sum_letters, exp_sum, archEu_tpi]
+-      refine Finset.prod_le_prod₀ (fun _ _ => archEu_nonneg ..) (fun i _ => ?_)
++      refine Finset.prod_le_prod (fun _ _ => archEu_nonneg ..) (fun i _ => ?_)
+       cases f i
+       · exact hE
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Obstruction.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Obstruction.lean
+@@ -235,6 +235,6 @@
+     | .inf w => log (archEu w T)
+     | .fin v => if hv : v ∈ s then a ⟨v, hv⟩ else 0
+-  have rin (v : s) : r (.fin v) = a v := dite_eq_left v.property
+-  have rout (v : FinPlace K) (hv : v ∉ s) : r (.fin v) = 0 := dite_eq_right hv
++  have rin (v : s) : r (.fin v) = a v := dif_pos v.property
++  have rout (v : FinPlace K) (hv : v ∉ s) : r (.fin v) = 0 := dif_neg hv
+   have hr := hasMean_of_support s rout
+   simp_rw [rin] at hr
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean
+@@ -354,8 +354,8 @@
+ def supp (x : Obj K S) : Set S := if x = 0 then ∅ else (Quotient.out x).lay.supp
+ 
+-@[simp] lemma supp_zero : (0 : Obj K S).supp = ∅ := ite_eq_left rfl
++@[simp] lemma supp_zero : (0 : Obj K S).supp = ∅ := if_pos rfl
+ 
+ lemma supp_obj (hr : r.obj ≠ 0) : r.obj.supp = r.lay.supp := by
+-  rw [supp, ite_eq_right hr]
++  rw [supp, if_neg hr]
+   obtain ⟨e,he,_⟩ := Raw.iso_of (Quotient.out_eq r.obj).symm hr
+   apply Set.Subset.antisymm
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean
+@@ -151,5 +151,5 @@
+ @[simp] lemma ρ_zero : p.ρ 0 = 0 := by simp [ρ]
+ 
+-lemma ρ_of {x} (h : x ≠ 0) : p.ρ x = 2 ^ p x := ite_eq_right h
++lemma ρ_of {x} (h : x ≠ 0) : p.ρ x = 2 ^ p x := if_neg h
+ 
+ lemma pos_ρ {x} (h : x ≠ 0) : 0 < p.ρ x := by rw [p.ρ_of h]; positivity
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean
+@@ -298,6 +298,6 @@
+     ∃ p : Price K S, v = p.pay := by
+   let f := fun x : Obj K S => if h : x ≠ 0 then v (Menu.single x h) else 0
+-  have z : f 0 = 0 := dite_eq_right (not_not.mpr rfl)
+-  have s {x} (h : x ≠ 0) : f x = v (Menu.single x h) := dite_eq_left h
++  have z : f 0 = 0 := dif_neg (not_not.mpr rfl)
++  have s {x} (h : x ≠ 0) : f x = v (Menu.single x h) := dif_pos h
+   have nn (x) : 0 ≤ f x := by
+     by_cases h : x = 0
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Labels.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Labels.lean
+@@ -468,5 +468,5 @@
+     if _ : Finite X then p.ρ (Raw.of L t).obj else 0
+   have eq {X} [Finite X] (L : Layout Plane X) t : r L t = p.ρ (Raw.of L t).obj :=
+-    dite_eq_left (by assumption)
++    dif_pos (by assumption)
+   let v : Flat.Profile := {
+     ρ := r
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Signs.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Signs.lean
+@@ -230,5 +230,5 @@
+         have hneq : ¬ ∀ s, i.val s = g z s := fun e => hne (Subtype.ext (funext e))
+         obtain ⟨s, hs⟩ := not_forall.mp hneq
+-        exact (Finset.prod_eq_zero (Finset.mem_univ s) (ite_eq_right hs)).symm
++        exact (Finset.prod_eq_zero (Finset.mem_univ s) (if_neg hs)).symm
+ 
+ private theorem tint_pow [Nonempty X] (L : Layout S X) (n : ℕ) :
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Sector.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Sector.lean
+@@ -1,5 +1,5 @@
+ module
+ 
+-public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
++public import Mathlib.Analysis.Seminorm
+ 
+ public import Mathlib.Analysis.Normed.Module.Basic
+--- a/OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Realize.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Realize.lean
+@@ -127,5 +127,5 @@
+         simpa [f', ha, hb] using hz
+       · have hzw : w.z ≠ v.z := by cases w; cases v; simpa [Request.z] using hwv
+-        simp only [f', ite_eq_right ha, ite_eq_right hb, ite_eq_right hzw, Between, hd']
++        simp only [f', if_neg ha, if_neg hb, if_neg hzw, Between, hd']
+         exact hi w (Finset.mem_erase.mpr ⟨hwv, hw⟩)
+ 
+--- a/OAI/NumberTheory/Transcendence/Schanuel/CAT/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/CAT/Basic.lean
+@@ -421,5 +421,5 @@
+         (continuous_const (y := r))))
+     exact ⟨p, hp, fun _ hy => (quad_dist s x).variance hs hp h hy⟩
+-  rw [project, dite_eq_left hex]
++  rw [project, dif_pos hex]
+   exact hex.choose_spec
+ 
+--- a/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean
+@@ -223,5 +223,5 @@
+         have hy : y ≠ v := ne_of_apply_ne Term.height (by omega)
+         change Between (q'.pull g).d x y (join x y z) z
+-        simp only [Between, Price.d_pull, g, ite_eq_right hx, ite_eq_right hy]
++        simp only [Between, Price.d_pull, g, if_neg hx, if_neg hy]
+         split
+         · rename_i hh
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean
+@@ -152,5 +152,5 @@
+     exact Real.rpow_lt_rpow_of_exponent_lt (by norm_num) ((tax_neg_iff _).mp hu)
+   rw [Real.rpow_sum_of_pos (by norm_num)] at h
+-  refine lt_of_le_of_lt (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun σ _ => ?_) h
++  refine lt_of_le_of_lt (Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun σ _ => ?_) h
+   rw [map_mul, norm_mul, map_zpow₀, map_ofNat, norm_zpow, Complex.norm_ofNat,
+     ← Real.rpow_intCast, Real.rpow_add (by norm_num)]
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Expansion.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Expansion.lean
+@@ -75,5 +75,5 @@
+       Real.rpow_sum_of_pos (by norm_num : (0:ℝ)<2), ← Finset.prod_pow]
+     rw [← Fintype.prod_sum (fun y x => ‖σ (v y x)‖ ^ 2)]
+-    exact Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun y _ => h y)
++    exact Finset.prod_le_prod (fun _ _ => by positivity) (fun y _ => h y)
+ 
+ /-- Price bound, required only on nonzero tensors. -/
+--- a/OAI/NumberTheory/Transcendence/Tensor/Tropical/Simulation.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Tropical/Simulation.lean
+@@ -146,5 +146,5 @@
+     ‖∏ i ∈ s, f i‖ ≤ B (k * s.card) := by
+   rw [norm_prod, B_mul, ← Finset.prod_const]
+-  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => hf i)
++  exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun i _ => hf i)
+ 
+ lemma perturb_prod (s : Finset I) {f g : I → ℂ} {ε : ℝ}
+--- a/OAI/NumberTheory/Transcendence/Tensor/Tropical/Trajectory.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Tropical/Trajectory.lean
+@@ -210,5 +210,5 @@
+ 
+ lemma ray_atN (ha : a.Allowed m) (n) : (ray m a).atN n = {a ^ n} := by
+-  rw [ray, dite_eq_left ha]
++  rw [ray, dif_pos ha]
+ 
+ lemma ray_one : ray m (1 : Obj S) = 1 :=
+--- a/OAI/NumberTheory/Transcendence/Tensor/Tropical/Laws.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Tropical/Laws.lean
+@@ -141,5 +141,5 @@
+         he j hj ((e j).symm x)
+     · intro b _ hb
+-      apply ite_eq_right
++      apply if_neg
+       intro hb'
+       exact hb ((e j).injective (hb'.trans ((e j).apply_symm_apply x).symm))
+@@ -213,5 +213,5 @@
+ lemma valOf_ne [Finite X] (L : Layout S X) {T : X → ℂ} (h : T ≠ 0) :
+     valOf w L T = w (ray .strict (Raw.of L T h).obj) :=
+-  dite_eq_left h
++  dif_pos h
+ 
+ omit [Fintype S] [Nonempty S] in
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean
+@@ -2,5 +2,5 @@
+ 
+ public import Mathlib.GroupTheory.Finiteness
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ import Mathlib.Data.Fintype.Option
+ import Mathlib.Algebra.Order.Pi
+@@ -29,5 +29,5 @@
+ theorem fg_cut (w : M →* Multiplicative ℤ) {P : Submonoid M} (hP : P.FG) :
+     (cut w P).FG := by
+-  obtain ⟨s, rfl⟩ := Submonoid.isMulFG_iff.mp hP
++  obtain ⟨s, rfl⟩ := hP
+   -- Use multiplicity vectors on s plus a slot for leftover weight.
+   let G := Multiplicative (Option s → ℕ)
+--- a/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Weights.lean
+@@ -108,5 +108,5 @@
+       c, fun n x hx => g (ofAdd n, x) (words_iff.mp hx)⟩
+     have f := fs.inter_of_left (P.bank b)
+-    exact Submonoid.isMulFG_iff.mpr ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
++    exact ⟨f.toFinset, by rw [f.coe_toFinset]; rfl⟩
+   · rintro _ ⟨⟨n,x⟩, ⟨hx, hn⟩, rfl⟩
+     obtain ⟨c, h⟩ := (hb n x hx).liquid
+@@ -136,5 +136,5 @@
+       ∀ n x j, issues M n x j → 0 ≤ j → x ∈ Words B n := by
+   let w : GradedTensor K S →* _ := MonoidHom.snd _ _
+-  obtain ⟨s, hs⟩ := Submonoid.isMulFG_iff.mp (fg_cut w fg)
++  obtain ⟨s, hs⟩ := (fg_cut w fg)
+   let B : Alpha K S := (fun t => (toAdd t.1.1, t.1.2)) '' (s : Set (GradedTensor K S))
+   have good (t) (ht : t ∈ (s : Set (GradedTensor K S))) :
+--- a/OAI/NumberTheory/Transcendence/Schanuel/Cube/Grid.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/Cube/Grid.lean
+@@ -26,7 +26,7 @@
+ variable {ι : Type}
+ 
+-@[simp] lemma step_self (i : ι) (k : ℕ) : step i k i = k := ite_eq_left rfl
+-
+-lemma step_of_ne {j i : ι} (h : j ≠ i) (k : ℕ) : step i k j = 0 := ite_eq_right h
++@[simp] lemma step_self (i : ι) (k : ℕ) : step i k i = k := if_pos rfl
++
++lemma step_of_ne {j i : ι} (h : j ≠ i) (k : ℕ) : step i k j = 0 := if_neg h
+ 
+ lemma step_le (i : ι) (k : ℕ) (j : ι) : step i k j ≤ k := by
+--- a/OAI/NumberTheory/Transcendence/Schanuel/Cube/Scaffold.lean
++++ b/OAI/NumberTheory/Transcendence/Schanuel/Cube/Scaffold.lean
+@@ -53,9 +53,9 @@
+   have k (s) : ∀ i j, x s i = x s j := by
+     by_contra e
+-    exact prod_ne_zero_iff.mp h s (mem_univ _) (ite_eq_right e)
++    exact prod_ne_zero_iff.mp h s (mem_univ _) (if_neg e)
+   constructor
+   · apply prod_eq_one
+     intro s _
+-    exact ite_eq_left (k s)
++    exact if_pos (k s)
+   · exact ⟨fun s => x s (.inl boxZero), funext fun s => funext fun _ => k ..⟩
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskBasic.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskBasic.lean
+@@ -259,5 +259,5 @@
+ private theorem joinFlip_other (i : I) (d : Dart (V i)) (hd : d ∉ Set.range (stub i)) :
+     joinFlip G stub φ (embedDart i d) = embedDart i ((G i).flip d) :=
+-  dite_eq_right hd
++  dif_neg hd
+ 
+ theorem dart_cases {P : Dart (Sigma V) → Prop}
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskEuler.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskEuler.lean
+@@ -435,5 +435,5 @@
+       split_ifs <;> simp_all
+     · funext d
+-      exact dite_eq_left d.property
++      exact dif_pos d.property
+ 
+ end Net
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskRouting.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskRouting.lean
+@@ -62,6 +62,6 @@
+       obtain ⟨f,rfl⟩ := ih hl u (by simpa using hu)
+       refine ⟨fun b => if b = a then p else f b, ?_⟩
+-      rw [List.map_cons, ite_eq_left rfl]
+-      exact congrArg _ (List.map_congr_left fun b hb => ite_eq_right (by rintro rfl; contradiction))
++      rw [List.map_cons, if_pos rfl]
++      exact congrArg _ (List.map_congr_left fun b hb => if_neg (by rintro rfl; contradiction))
+ 
+ theorem Routing.openLift {l : List (Dart V)} (r : G.Routing l) (hl : l.Nodup) :
+@@ -194,19 +194,19 @@
+       if a = d then -(l.map x).sum else if a = e then (l.map x).sum else x a := rfl
+   have zl x a (ha : a ∈ l) : z x a = x a := by
+-    rw [ze, ite_eq_right (by rintro rfl; contradiction), ite_eq_right]
++    rw [ze, if_neg (by rintro rfl; contradiction), if_neg]
+     rintro rfl
+     exact hout (lin _ ha)
+   have zk x a (ha : a ∈ k) : z x a = x a := by
+-    rw [ze, ite_eq_right (by rintro rfl; exact kout _ ha hd), ite_eq_right (by rintro rfl; contradiction)]
++    rw [ze, if_neg (by rintro rfl; exact kout _ ha hd), if_neg (by rintro rfl; contradiction)]
+ 
+   let u := R.comp z
+   have zld x : ((d::l).map (z x)).sum = 0 := by
+     rw [List.map_cons, List.sum_cons, List.map_congr_left (zl x), ze,
+-      ite_eq_left rfl, neg_add_cancel]
++      if_pos rfl, neg_add_cancel]
+   have uk x a (ha : a ∈ k) : u x a = x a :=
+     (hs.agree _ _ (.inl (kout _ ha))).trans (zk _ _ ha)
+   have uke x (hb : ((l++k).map x).sum = 0) : ((e::k).map (u x)).sum = 0 := by
+     have ue : u x e = (l.map x).sum :=
+-      (hs.agree (z x) e (.inl hout)).trans (by rw [ze, ite_eq_right hne, ite_eq_left rfl])
++      (hs.agree (z x) e (.inl hout)).trans (by rw [ze, if_neg hne, if_pos rfl])
+     simpa [List.map_congr_left (uk x), ue] using hb
+   constructor
+@@ -233,5 +233,5 @@
+     · simp only [Finset.mem_insert, not_or] at ha
+       exact (hs.agree (z x) a (.inl ha.2)).trans
+-        (by rw [ze, ite_eq_right (by rintro rfl; exact ha.2 hd), ite_eq_right (by rintro rfl; exact ha.1 rfl)])
++        (by rw [ze, if_neg (by rintro rfl; exact ha.2 hd), if_neg (by rintro rfl; exact ha.1 rfl)])
+     · rcases List.mem_append.mp ha with hl|hk
+       · exact (hs.agree _ _ (.inr (by simp [hl]))).trans (zl _ _ hl)
+@@ -355,5 +355,5 @@
+   refine ⟨l', h.nodup.filter _, mem, ⟨R.comp Z, ?_, ?_, ?_⟩⟩
+   · intro x d hd
+-    exact (h.agree _ _ (.inr (List.mem_filter.mp hd).1)).trans (ite_eq_left ((mem d).mp hd))
++    exact (h.agree _ _ (.inr (List.mem_filter.mp hd).1)).trans (if_pos ((mem d).mp hd))
+   · intro x hb
+     constructor
+@@ -366,5 +366,5 @@
+         have : d = G.flip d := (G.flip_flip d).symm.trans (fixed _ hf)
+         exact ne (by rwa [this])
+-      exact h.neg _ _ (by rw [Z_def, Z_def, ite_eq_right ne, ite_eq_right nf, neg_zero])
++      exact h.neg _ _ (by rw [Z_def, Z_def, if_neg ne, if_neg nf, neg_zero])
+ 
+   · intro x y hx hy
+@@ -682,14 +682,14 @@
+     have : l.map (r' t) = l.map (r (tail t)) :=
+       List.map_congr_left fun j hj => by
+-        rw [at_j, ite_eq_right (by rintro rfl; contradiction), ite_eq_right (by rintro rfl; contradiction)]
++        rw [at_j, if_neg (by rintro rfl; contradiction), if_neg (by rintro rfl; contradiction)]
+     simp [at_j,ab.symm,this]
+   refine ⟨r', ?_, ?_, ?_, ?_, ?_⟩
+   · intro t j hj
+-    rw [at_j, ite_eq_right (by rintro rfl; contradiction)]
++    rw [at_j, if_neg (by rintro rfl; contradiction)]
+     split
+     · rfl
+     · exact h.green _ _ hj
+   · intro t j hj
+-    rw [at_j, ite_eq_right (show j ≠ b by rintro rfl; contradiction)]
++    rw [at_j, if_neg (show j ≠ b by rintro rfl; contradiction)]
+     split
+     · rfl
+@@ -722,7 +722,7 @@
+     rw [slots]
+     by_cases success : c i = 0 ∧ c a = 1 ∧ c b = 2
+-    · rw [ite_eq_left success]
++    · rw [if_pos success]
+       exact row_push h _ _ (fun h => ha (.tail _ h)) hb success.2.1 success.2.2
+-    · rw [ite_eq_right success]
++    · rw [if_neg success]
+       exact ⟨r,(h.skip b hb).skip a ha⟩
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Soup.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Soup.lean
+@@ -2,5 +2,5 @@
+ 
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Scale
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ public import Mathlib.SetTheory.Cardinal.Finite
+ public import Mathlib.Algebra.BigOperators.Finprod
+@@ -153,7 +153,7 @@
+   symm
+   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
+-  · rw [ite_eq_left hi, term, hi]
++  · rw [if_pos hi, term, hi]
+   · intro j _ hj
+-    rw [ite_eq_right (by omega), Int.cast_zero, mul_zero]
++    rw [if_neg (by omega), Int.cast_zero, mul_zero]
+ 
+ end Soup
+@@ -208,5 +208,5 @@
+   · simp
+   · intro i _ hi
+-    rw [ite_eq_right (by exact fun e => hi (Fin.ext e)), Int.cast_zero, mul_zero]
++    rw [if_neg (by exact fun e => hi (Fin.ext e)), Int.cast_zero, mul_zero]
+ 
+ end Host
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSL.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSL.lean
+@@ -2,7 +2,7 @@
+ 
+ public import Mathlib.SetTheory.Cardinal.NatCard
+-public import Mathlib.Basic.Finite.Prod
+-public import Mathlib.Basic.Finite.Sum
+-public import Mathlib.Basic.Finite.Sigma
++public import Mathlib.Data.Finite.Prod
++public import Mathlib.Data.Finite.Sum
++public import Mathlib.Data.Finite.Sigma
+ public import Mathlib.Data.Int.Bitwise
+ public import Mathlib.Data.Nat.Log
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean
+@@ -1,5 +1,5 @@
+ module
+ 
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+ import Mathlib.Tactic.Linarith
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupFast.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupFast.lean
+@@ -140,5 +140,5 @@
+   by_contra hn
+   apply ha
+-  exact (r.apply x a).trans (Finset.sum_eq_zero (fun i _ => ite_eq_right (not_exists.mp hn i)))
++  exact (r.apply x a).trans (Finset.sum_eq_zero (fun i _ => if_neg (not_exists.mp hn i)))
+ 
+ /-- Increasing cost budget. -/
+@@ -330,5 +330,5 @@
+   · rw [h_zero _ _ hb]
+     symm
+-    exact Finset.sum_eq_zero fun _ _ => ite_eq_right fun e => hb ⟨_,e.symm⟩
++    exact Finset.sum_eq_zero fun _ _ => if_neg fun e => hb ⟨_,e.symm⟩
+ 
+ theorem inl (h : c.Emits w S k q) (d : Codec D) :
+@@ -375,5 +375,5 @@
+   · simp
+   · rintro x ⟨a,b⟩ hne
+-    exact ite_eq_right fun he => hne ⟨b,Prod.ext he.symm rfl⟩
++    exact if_neg fun he => hne ⟨b,Prod.ext he.symm rfl⟩
+ 
+ /-- Change labels by equivalence. -/
+@@ -441,5 +441,5 @@
+   by_cases ha : q' a = 0
+   · simp [ha, h a ha]
+-  · rw [ite_eq_left ha]
++  · rw [if_pos ha]
+     split <;> decide
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchLocal.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchLocal.lean
+@@ -56,5 +56,5 @@
+   rw [Nat.card_pi, pow_mul, Nat.card_eq_fintype_card (α := V),
+     ← Finset.card_univ, ← Finset.prod_const]
+-  exact Finset.prod_le_prod fun v _ => (hr v).card
++  exact Finset.prod_le_prod (fun _ _ => Nat.zero_le _) fun v _ => (hr v).card
+ 
+ theorem LocalRule.abs_prod_wt [Fintype V] {r : V → LocalRule}
+@@ -62,5 +62,5 @@
+     |∏ v, (r v).wt (s v)| ≤ 1 := by
+   rw [Finset.abs_prod]
+-  exact Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) (fun v _ => (hr v).wt _)
++  exact Finset.prod_le_one (fun _ _ => abs_nonneg _) (fun v _ => (hr v).wt _)
+ 
+ namespace Map
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchCrossing.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchCrossing.lean
+@@ -3,5 +3,5 @@
+ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+ public import Mathlib.Data.Fintype.Basic
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ public import Mathlib.Order.Filter.AtTopBot.Defs
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSocket.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSocket.lean
+@@ -1,5 +1,5 @@
+ module
+ 
+-public import Mathlib.Basic.Finite.Sigma
++public import Mathlib.Data.Finite.Sigma
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Map
+ import Mathlib.Data.Multiset.Fintype
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarKnit.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarKnit.lean
+@@ -3,5 +3,5 @@
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.GrammarSocket
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Disk
+-public import Mathlib.Basic.Real.Basic
++public import Mathlib.Data.Real.Basic
+ 
+ /-!
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarProject.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarProject.lean
+@@ -175,5 +175,5 @@
+   · intro k hk k' hk'
+     change ∃ x, f x = _ at hk hk'
+-    simp only [dite_eq_left hk, dite_eq_left hk']
++    simp only [dif_pos hk, dif_pos hk']
+     intro he
+     have : hk.choose = hk'.choose := (Finite.equivFin X).injective (Fin.ext he)
+@@ -181,5 +181,5 @@
+   · intro x
+     dsimp only
+-    rw [dite_eq_left (show ∃ x', f x' = f x from ⟨_,rfl⟩)]
++    rw [dif_pos (show ∃ x', f x' = f x from ⟨_,rfl⟩)]
+     exact Fin.isLt _
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarZipper.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarZipper.lean
+@@ -196,5 +196,5 @@
+     socket w edge t ((w t).stub i) = external w (edge t i) := by
+   have h : (w t).stub i ∈ Set.range (w t).stub := ⟨_,rfl⟩
+-  rw [socket, dite_eq_left h, (w t).inj h.choose_spec]
++  rw [socket, dif_pos h, (w t).inj h.choose_spec]
+ 
+ theorem inside (t : T) : (w t).Inside (socket w edge t) := by
+@@ -206,5 +206,5 @@
+     (h : sock w edge r p = socket w edge t d) :
+     r = ⟨t,d.1⟩ ∧ p = d.2 := by
+-  rw [socket, dite_eq_right hd, sock, socket] at h
++  rw [socket, dif_neg hd, sock, socket] at h
+   split at h
+   · simp [external] at h
+@@ -413,9 +413,9 @@
+     let y : Boundary φ l := ⟨_,hf,fun _ => hsmall _⟩
+     rw [Fintype.sum_eq_single y]
+-    · exact (ite_eq_left fun i => ⟨hi i, fun _ => rfl⟩).symm
+-    · exact fun z hz => ite_eq_right fun h => hz (Boundary.ext (leg z h))
++    · exact (if_pos fun i => ⟨hi i, fun _ => rfl⟩).symm
++    · exact fun z hz => if_neg fun h => hz (Boundary.ext (leg z h))
+   · rename_i hm
+     symm
+-    refine Finset.sum_eq_zero fun y _ => ite_eq_right fun h => hm ?_
++    refine Finset.sum_eq_zero fun y _ => if_neg fun h => hm ?_
+     refine (match_glue_iff ..).mpr ⟨fun i => (h i).flip, ?_⟩
+     rw [← leg y h]
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarReplace.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarReplace.lean
+@@ -682,6 +682,6 @@
+   dsimp only [output]
+   rw [Fintype.sum_eq_single Classical.ofNonempty]
+-  · rw [ite_eq_left rfl]
+-  · exact fun _ h => ite_eq_right h
++  · rw [if_pos rfl]
++  · exact fun _ h => if_neg h
+ 
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Clip.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Clip.lean
+@@ -53,5 +53,5 @@
+   rw [← prod_two_zpow]
+   apply le_trans (map_prod absHom f _).le
+-  exact prod_le_prod₀ (fun i _ => abs_nonneg _) h
++  exact prod_le_prod (fun i _ => abs_nonneg _) h
+ 
+ omit [Fintype I] in
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarStep.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarStep.lean
+@@ -88,5 +88,5 @@
+     Fintype.card (Data P w) ≤ 2^(2 * p.bits w * N) := by
+   rw [Fintype.card_pi]
+-  refine (Finset.prod_le_prod (fun i _ => (P i).data_card (p.bits w))).trans ?_
++  refine (Finset.prod_le_prod (fun _ _ => Nat.zero_le _) (fun i _ => (P i).data_card (p.bits w))).trans ?_
+   rw [Finset.prod_pow_eq_pow_sum, ← Finset.mul_sum]
+   apply Nat.pow_le_pow_right (by decide)
+@@ -301,5 +301,5 @@
+   intro x y h
+   unfold width
+-  gcongr
++  gcongr <;> norm_num
+ 
+ theorem start_width (r) : s.B (t+1) ≤ width t s r := by
+@@ -309,5 +309,5 @@
+   intro x y h
+   unfold area
+-  gcongr
++  gcongr <;> norm_num
+ 
+ theorem cap_mono : Monotone (p.cap t s) := by
+@@ -479,5 +479,5 @@
+       have drop := π.quota_drop hr
+       exact hn.trans_budget (Step.near (fun i => h (a i)) hpos ht' u.ok hb') drop (by omega)
+-    · rw [ite_eq_right (by omega)]
++    · rw [if_neg (by omega)]
+       exact Step.budgeted (fun i => h (a i)) hpos ht (p.quota_step _ _ hr).le
+         (π.depth_ok hr.le)
+@@ -503,5 +503,5 @@
+     intro h
+     have hb := (u.invariant a ha x j hj).2
+-    rw [ite_eq_right s.T_pos.ne', quota_end] at hb
++    rw [if_neg s.T_pos.ne', quota_end] at hb
+     obtain ⟨hv,hd⟩ := hb.of_proj (fun i => (u.U (a i)).trimRefines.toProj) c h
+     exact ⟨(size_le_volume p.qpos c).trans hv, hd, u.ok.nonpos h⟩
+--- a/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Batcher.lean
+@@ -260,5 +260,5 @@
+   unfold pulse
+   by_cases h : i < a
+-  · rw [ite_eq_left (show i < n by omega), Nat.mod_eq_of_lt (by omega), decide_eq_decide]
++  · rw [if_pos (show i < n by omega), Nat.mod_eq_of_lt (by omega), decide_eq_decide]
+     omega
+   · have hm : (i + (2 * n - a)) % (2 * n) = i - a := by
+@@ -513,5 +513,5 @@
+   simp only [block, lo, hi, leftBase, comparatorLayer]
+   rw [partner_local site hpos (Nat.lt_succ_self k), partner_lo i.isLt, hd i hpos]
+-  rw [ite_eq_left (by have := Nat.two_pow_pos k; omega)]
++  rw [if_pos (by have := Nat.two_pow_pos k; omega)]
+ 
+ private theorem stride_right (k site : ℕ) (direction : ℕ → Bool) (x : ℕ → α)
+@@ -525,5 +525,5 @@
+   rw [show site * 2 ^ (k + 1) + 2 ^ k + i.val = site * 2 ^ (k + 1) + (i.val + 2 ^ k) by omega,
+     partner_local site hpos (Nat.lt_succ_self k), partner_hi i.isLt, hd _ hpos,
+-    ite_eq_right (by omega)]
++    if_neg (by omega)]
+ 
+ /-- A phase of addressed layers acts on every aligned block exactly as
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSLLogic.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSLLogic.lean
+@@ -651,7 +651,7 @@
+           · exact (hu i).symm
+       · rintro ⟨(_|a),rfl⟩
+-        · rw [ite_eq_right (by intro h0; cases h0)]
++        · rw [if_neg (by intro h0; cases h0)]
+           exact fun _ => rfl
+-        · rw [ite_eq_left (by rfl)]
++        · rw [if_pos (by rfl)]
+           exact ⟨a,rfl⟩
+     · have : Nat.card c.idx ≤ k := h.len_le
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean
+@@ -100,6 +100,6 @@
+   simp only [slot_val, mul_comm _ (2^h), Nat.testBit_two_pow_mul_add _ i.isLt]
+   by_cases hj : j < h
+-  · simp only [ite_eq_left hj]; exact Bit.const _
+-  · simp only [ite_eq_right hj]
++  · simp only [if_pos hj]; exact Bit.const _
++  · simp only [if_neg hj]
+     by_cases hj' : j-h < s.L
+     · simp only [site_testBit _ _ hj']
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostCargo.lean
+@@ -89,5 +89,5 @@
+ 
+ theorem charge_self (l : Letter s) : charge l l.addr = l.amt.val := by simp [charge, postAt_apply]
+-theorem charge_eq_zero (l : Letter s) {d} (h : d ≠ l.addr) : charge l d = 0 := ite_eq_right h
++theorem charge_eq_zero (l : Letter s) {d} (h : d ≠ l.addr) : charge l d = 0 := if_neg h
+ 
+ /-- Our global condition on a collection of letter blocks. -/
+@@ -167,5 +167,5 @@
+   change j.val < i.val at hj
+   have hi : i.val ≠ 0 := by omega
+-  have hp : (prev i).val = i.val - 1 := ite_eq_right hi
++  have hp : (prev i).val = i.val - 1 := if_neg hi
+   intro e
+   exact hc.resolve_left hi <| e.trans <| Letter.addr_middle (ha (show j.val ≤ (prev i).val by omega))
+@@ -196,5 +196,5 @@
+         unfold Cut at hn
+         push Not at hn
+-        have hp : (prev i).val = i.val - 1 := ite_eq_right hn.1
++        have hp : (prev i).val = i.val - 1 := if_neg hn.1
+         dsimp only [running]
+         refine Finset.sum_congr rfl fun j _ => ?_
+@@ -207,7 +207,7 @@
+   change (prev i).val < j.val at hj
+   by_cases hi : i.val = 0
+-  · have hp : (prev i).val = 2^(b s) - 1 := ite_eq_left hi
++  · have hp : (prev i).val = 2^(b s) - 1 := if_pos hi
+     omega
+-  have hp : (prev i).val = i.val - 1 := ite_eq_right hi
++  have hp : (prev i).val = i.val - 1 := if_neg hi
+   intro e
+   exact hc.resolve_left hi <| (Letter.addr_middle (ha (show (prev i).val ≤ i.val by omega))
+@@ -255,5 +255,5 @@
+         next hn =>
+           have hi : i.val ≠ 0 := fun he => hn (Or.inl he)
+-          have hp : (prev i).val = i.val - 1 := ite_eq_right hi
++          have hp : (prev i).val = i.val - 1 := if_neg hi
+           rw [ih (prev i) (show (prev i).val < i.val by omega)]
+     refine ⟨e, ?_⟩
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostPacket.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostPacket.lean
+@@ -323,5 +323,5 @@
+     specialize h (req x i v (p, a, j))
+     by_contra hx
+-    rw [balance_pid, ite_eq_right hx] at h
++    rw [balance_pid, if_neg hx] at h
+     have : 0 < (hits x i v (req x i v (p, a, j))).card :=
+       Finset.card_pos.mpr ⟨(p, a, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskCable.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DiskCable.lean
+@@ -43,5 +43,5 @@
+       · subst j
+         unfold neighbor
+-        rw [ite_eq_left rfl]
++        rw [if_pos rfl]
+         revert hq
+         cases q i <;> cases p i <;> simp
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostVerify.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostVerify.lean
+@@ -102,10 +102,10 @@
+   · intro v
+     have h := (passed_iff x i (certify x i v.val)).mpr ⟨v.property, rfl⟩
+-    exact Finset.prod_congr rfl (fun p _ => ite_eq_left (h p))
++    exact Finset.prod_congr rfl (fun p _ => if_pos (h p))
+   · intro z hz
+     have h : Passed x i z := fun p => by
+       by_contra hn
+       apply hz
+-      exact Finset.prod_eq_zero (Finset.mem_univ p) (ite_eq_right hn)
++      exact Finset.prod_eq_zero (Finset.mem_univ p) (if_neg hn)
+     obtain ⟨ha, he⟩ := (passed_iff ..).mp h
+     exact ⟨⟨_, ha⟩, he.symm⟩
+@@ -187,5 +187,5 @@
+ theorem pair_index (a b : State s) (k) :
+     pair a b (index k) = (stateCodec s).val a k := by
+-  simp only [pair, index, dite_eq_left (Fin.isLt _), Fin.eta, Equiv.symm_apply_apply]
++  simp only [pair, index, dif_pos (Fin.isLt _), Fin.eta, Equiv.symm_apply_apply]
+ 
+ theorem pair_rev_index (a b : State s) (k) :
+@@ -197,5 +197,5 @@
+ 
+ theorem pair_middle (a b : State s) : pair a b (middle s) = false := by
+-  rw [pair, dite_eq_right, dite_eq_right]
++  rw [pair, dif_neg, dif_neg]
+   · have := length_ok s
+     change ¬ s.n - ((stateCodec s).len + 1) < _
+@@ -248,10 +248,10 @@
+ theorem table_pack (h : s.Header) (z : Star s) :
+     table (h, pack z) = sign (h, z) := by
+-  rw [table, ite_eq_right (pack_ne_hot z)]
++  rw [table, if_neg (pack_ne_hot z)]
+   exact (easy_decode s 0).injective.extend_apply sign _ (h, z)
+ 
+ theorem table_hot (h : s.Header) :
+     table (h, hot s) = if h.2.2.val = 0 then 1 else 0 :=
+-  ite_eq_left rfl
++  if_pos rfl
+ 
+ theorem in_support (h : s.Header) (c : s.Cables) (hn : table (h, c) ≠ 0) :
+@@ -262,5 +262,5 @@
+   by_contra hp
+   apply hn
+-  rw [table, ite_eq_right e, Function.extend_apply']
++  rw [table, if_neg e, Function.extend_apply']
+   rintro ⟨a, ha⟩
+   exact hp ⟨a.2, congrArg Prod.snd ha⟩
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Jobs.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Jobs.lean
+@@ -7,5 +7,5 @@
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.Soup
+ public import Mathlib.Data.Fintype.Powerset
+-public import Mathlib.Basic.Finite.Sigma
++public import Mathlib.Data.Finite.Sigma
+ public import Mathlib.Data.Fintype.BigOperators
+ 
+@@ -423,8 +423,8 @@
+     cases le_total j i with
+     | inl h =>
+-      simp only [f, ite_eq_right (not_lt_of_ge (hv h))]
++      simp only [f, if_neg (not_lt_of_ge (hv h))]
+       split <;> decide
+     | inr h =>
+-      simp only [f, ite_eq_left (hi.trans_le (hw h))]
++      simp only [f, if_pos (hi.trans_le (hw h))]
+       split <;> decide
+   · exact ⟨i, Finset.mem_univ _, by simp [f, hi]⟩
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostSimulate.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostSimulate.lean
+@@ -73,5 +73,5 @@
+ theorem notes_outside (a : σ) {b} (hb : b ∉ Set.range S.box) :
+     notesAmt (S.notes r a) b = 0 :=
+-  Finset.sum_eq_zero fun _ _ => ite_eq_right (fun h => hb ⟨_, h.symm⟩)
++  Finset.sum_eq_zero fun _ _ => if_neg (fun h => hb ⟨_, h.symm⟩)
+ 
+ theorem easy_notes :
+@@ -432,7 +432,7 @@
+       (congrArg Subtype.val e)
+   · intro a
+-    exact ite_eq_left a.property.2.2
++    exact if_pos a.property.2.2
+   · rintro ⟨m, hm⟩ hn
+-    have he : A.exponent m = -(i.val : ℤ) := of_not_not (fun h => hn (ite_eq_right h))
++    have he : A.exponent m = -(i.val : ℤ) := of_not_not (fun h => hn (if_neg h))
+     have h : m.card ≤ Fintype.card (Pos (s.L + qh s)) := by
+       rw [Fintype.card_fin, pow_add, pow_qh]
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchNetwork.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchNetwork.lean
+@@ -172,12 +172,12 @@
+       by_cases hd : d = p
+       · subst d; rw [J.first.stub p (by simp)]
+-      simpa only [J.flip_left, ite_eq_right hd] using J.graft.graph.reach_flip (left d)
++      simpa only [J.flip_left, if_neg hd] using J.graft.graph.reach_flip (left d)
+     | inr w =>
+       have hp := J.graft.graph.reach_flip (left p)
+-      rw [J.flip_left, ite_eq_left rfl] at hp
++      rw [J.flip_left, if_pos rfl] at hp
+       refine hp.trans ((J.second.preconn q.1 w).map Sum.inr fun d => ?_)
+       by_cases hd : d = q
+       · subst d; rw [J.second.stub q (by simp)]
+-      simpa only [J.flip_right, ite_eq_right hd] using J.graft.graph.reach_flip (right d)
++      simpa only [J.flip_right, if_neg hd] using J.graft.graph.reach_flip (right d)
+   exact fun x y => (h x).symm.trans (h y)
+ 
+@@ -210,8 +210,8 @@
+     · intro d hd
+       obtain ⟨h,ne⟩ := (J.left_mem d).mp hd
+-      rw [J.flip_left, ite_eq_right ne, J.first.stub d h]
++      rw [J.flip_left, if_neg ne, J.first.stub d h]
+     · intro d hd
+       obtain ⟨h,ne⟩ := (J.right_mem d).mp hd
+-      rw [J.flip_right, ite_eq_right ne, J.second.stub d h]
++      rw [J.flip_right, if_neg ne, J.second.stub d h]
+   disk := J.disk
+   preconn := J.preconn
+@@ -291,5 +291,5 @@
+     rw [ite_mul, zero_mul, mul_ite, mul_zero, ← ite_and]
+   · intro j _ hj
+-    rw [ite_eq_right (show ¬ B.Legal (q::t) (J.split s).2 (label j :: y) from ?_), mul_zero]
++    rw [if_neg (show ¬ B.Legal (q::t) (J.split s).2 (label j :: y) from ?_), mul_zero]
+     intro h
+     exact hj (inj ((List.cons.inj h.boundary).1.symm.trans hi.symm))
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchDecoder.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchDecoder.lean
+@@ -3,5 +3,5 @@
+ public import OAI.NumberTheory.Transcendence.Tensor.Diagonal.PatchNetwork
+ import OAI.NumberTheory.Transcendence.Tensor.Diagonal.DiskBasic
+-import Mathlib.Basic.Finite.Sum
++import Mathlib.Data.Finite.Sum
+ import Mathlib.Algebra.BigOperators.Fin
+ 
+@@ -138,8 +138,8 @@
+   change A.eval (legs k) (f a) = _
+   rw [Network.eval, finsum_eq_single _ s]
+-  · rw [ite_eq_left legally, Network.weight, finprod_unique]
++  · rw [if_pos legally, Network.weight, finprod_unique]
+     rfl
+   · intro t ht
+-    exact ite_eq_right (fun h => ht (funext fun | () => hf ((eq t).symm.trans h.boundary)))
++    exact if_neg (fun h => ht (funext fun | () => hf ((eq t).symm.trans h.boundary)))
+ 
+ end Node
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchCut.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchCut.lean
+@@ -103,5 +103,5 @@
+   intro t _
+   by_cases hz : ∃ a, piece t a ≠ 0
+-  · have hp : piece t (p t) ≠ 0 := by simpa only [p, dite_eq_left hz] using hz.choose_spec
++  · have hp : piece t (p t) ≠ 0 := by simpa only [p, dif_pos hz] using hz.choose_spec
+     have factor (y) :
+         piece t (splice l y z) * piece t (p t) =
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchPolygon.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchPolygon.lean
+@@ -228,5 +228,5 @@
+   congr 1
+   exact Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _
+-    (fun e he => ite_eq_right (fun h => he ⟨⟨_,h⟩,rfl⟩)) (fun e => (ite_eq_left e.property).symm)
++    (fun e he => if_neg (fun h => he ⟨⟨_,h⟩,rfl⟩)) (fun e => (if_pos e.property).symm)
+ 
+ def tag (x : X.el) : W.Tag S :=
+@@ -292,5 +292,5 @@
+         omega
+       have hi : 1 ≤ inc a e + inc b e := by
+-        rcases touch with t|t|t|t <;> unfold inc <;> rw [ite_eq_left t] <;> omega
++        rcases touch with t|t|t|t <;> unfold inc <;> rw [if_pos t] <;> omega
+       rw [← mul_add]
+       exact (Nat.le_mul_of_pos_right _ hi).trans (Nat.le_add_right ..)
+@@ -310,5 +310,5 @@
+   refine Nat.mul_le_mul ?_ (potential_le e)
+   calc
+-    W.d e ≤ W.d e * inc e.src e := Nat.le_mul_of_pos_right _ (by unfold inc; rw [ite_eq_left rfl]; omega)
++    W.d e ≤ W.d e * inc e.src e := Nat.le_mul_of_pos_right _ (by unfold inc; rw [if_pos rfl]; omega)
+     _ ≤ W.cost (inc e.src) :=
+       Finset.single_le_sum (f := fun p => W.d p * inc e.src p) (fun _ _ => Nat.zero_le _) (Finset.mem_univ _)
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchUncross.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchUncross.lean
+@@ -202,10 +202,10 @@
+       simp only [Fintype.sum_prod_type, f, weight]
+     _ = _ := by
+-      refine Fintype.sum_of_injective f hf.injective _ _ (fun r hr => ite_eq_right ?_) ?_
++      refine Fintype.sum_of_injective f hf.injective _ _ (fun r hr => if_neg ?_) ?_
+       · rintro ⟨e₁,e₂,e₃,e₄⟩
+         exact hr ⟨g r, Prod.ext rfl (Prod.ext (Prod.ext e₁ rfl)
+           (Prod.ext (Prod.ext rfl e₃) (Prod.ext e₂ e₄)))⟩
+       · rintro ⟨_,_,_,_⟩
+-        exact (ite_eq_left ⟨rfl,rfl,rfl,rfl⟩).symm
++        exact (if_pos ⟨rfl,rfl,rfl,rfl⟩).symm
+ 
+ theorem aux_card : Fintype.card (spt.aux t).el ≤ 2^(4*k) := by
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchFinish.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PatchFinish.lean
+@@ -40,6 +40,6 @@
+     have eq : mid = ∑ i, if -(l:ℤ) ≤ e i ∧ e i ≤ h then f i else 0 :=
+       Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _
+-        (fun i hi => ite_eq_right (fun z => hi ⟨⟨_,z⟩,rfl⟩))
+-        (fun i => (ite_eq_left i.property).symm)
++        (fun i hi => if_neg (fun z => hi ⟨⟨_,z⟩,rfl⟩))
++        (fun i => (if_pos i.property).symm)
+     rw [eq, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+     apply Finset.sum_congr rfl
+@@ -193,10 +193,10 @@
+   simp only [finsum_eq_sum_of_fintype, finprod_eq_prod_of_fintype]
+   by_cases hx : Legal w x
+-  · rw [ite_eq_left hx, Map.partition_eq]
++  · rw [if_pos hx, Map.partition_eq]
+     apply Finset.sum_congr rfl
+     intro a _
+     split
+     next ha =>
+-      refine Finset.prod_congr rfl (fun v _ => ite_eq_left ?_)
++      refine Finset.prod_congr rfl (fun v _ => if_pos ?_)
+       rintro p ⟨i,hi⟩
+       change Fits w (LocalRule.messages r a (v,p))
+@@ -204,5 +204,5 @@
+       exact hx i
+     next => rfl
+-  · rw [ite_eq_right hx]
++  · rw [if_neg hx]
+     obtain ⟨i,hi⟩ := not_forall.mp hx
+     apply Finset.sum_eq_zero
+@@ -210,5 +210,5 @@
+     split
+     next ha =>
+-      refine Finset.prod_eq_zero (Finset.mem_univ (leg i).1) (ite_eq_right ?_)
++      refine Finset.prod_eq_zero (Finset.mem_univ (leg i).1) (if_neg ?_)
+       intro h
+       apply hi
+@@ -256,5 +256,5 @@
+     simp only [Piece.masked, Piece.eval, partition_mask]
+     by_cases hx : Legal w x
+-    · simp only [ite_eq_left hx]
++    · simp only [if_pos hx]
+       obtain ⟨y,rfl⟩ := to_bdy w x hx
+       rw [← pe, eq]
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SocketCharge.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SocketCharge.lean
+@@ -131,5 +131,5 @@
+       intro d _
+       rw [Finset.sum_eq_single_of_mem (q d) (Finset.mem_univ _)]
+-      · rw [ite_eq_left rfl]
++      · rw [if_pos rfl]
+         unfold tail
+         split
+@@ -137,5 +137,5 @@
+         · exact load_zero.le
+       · intro y _ hy
+-        rw [ite_eq_right (Ne.symm hy), load_zero]
++        rw [if_neg (Ne.symm hy), load_zero]
+     _ = _ := by
+       rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul,
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseALoom.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseALoom.lean
+@@ -390,5 +390,5 @@
+     obtain ⟨hz,hk⟩ := hz
+     obtain ⟨v,rfl⟩ := Multiset.mem_tab.mp hz
+-    have he : active k = 1 + Nat.card L.D := ite_eq_left ⟨v,hk⟩
++    have he : active k = 1 + Nat.card L.D := if_pos ⟨v,hk⟩
+     rw [he, P.soup_charges, load_sum_elim, load_sum_elim, Multiset.map_map]
+     change 1 + (money k + (?_ + socket k)) ≤ _
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSLGrid.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/DSLGrid.lean
+@@ -291,5 +291,5 @@
+     ∏ᶠ v, ((slab L).rule v).wt (run L a v) = wt a := by
+   change ∏ᶠ v : V n m, (if v = (0,0) then L.score (L.col a v.2) else 1) = _
+-  rw [finprod_eq_single _ (0,0) (fun _ hv => ite_eq_right hv), ite_eq_left rfl]
++  rw [finprod_eq_single _ (0,0) (fun _ hv => if_neg hv), if_pos rfl]
+   exact L.score_col a _
+ 
+@@ -307,5 +307,5 @@
+   rw [Slab.value]
+   apply push_sum (run_inj L)
+-  · exact fun u hu => ite_eq_right (fun h => hu (range_of_valid L h.1))
++  · exact fun u hu => if_neg (fun h => hu (range_of_valid L h.1))
+   · intro a
+     rw [term_run L x a, weight_run L a]
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBProfile.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBProfile.lean
+@@ -67,6 +67,6 @@
+   simp only [summary, Finset.sum_apply, postAt_apply]
+   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
+-  · rw [ite_eq_left rfl]
+-  · exact fun j _ hji => ite_eq_right fun e => hji (h e.symm)
++  · rw [if_pos rfl]
++  · exact fun j _ hji => if_neg fun e => hji (h e.symm)
+ 
+ /-- The coordinate sequence maps onto the nonzero support. -/
+@@ -81,5 +81,5 @@
+     rw [← congrFun hq a.val]
+     simp only [summary, Finset.sum_apply, postAt_apply]
+-    exact Finset.sum_eq_zero fun i _ => ite_eq_right fun e => hn ⟨i, Subtype.ext e.symm⟩)
++    exact Finset.sum_eq_zero fun i _ => if_neg fun e => hn ⟨i, Subtype.ext e.symm⟩)
+ 
+ theorem load_eq (hf : Sorted f) : load (summary f) = n :=
+@@ -113,5 +113,5 @@
+   · rw [not_ne_iff.mp ha]
+     simp only [summary, Finset.sum_apply, postAt_apply]
+-    exact Finset.sum_eq_zero fun i _ => ite_eq_right fun (he : a = (e i).val) =>
++    exact Finset.sum_eq_zero fun i _ => if_neg fun (he : a = (e i).val) =>
+       ha (he.symm ▸ (e i).property)
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupCalculus.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupCalculus.lean
+@@ -73,9 +73,9 @@
+     amount i s := if a : P s then y.amount i ⟨s,a⟩ else n.amount i ⟨s,a⟩
+     dst_easy i := .by_cases h
+-      ((y.dst_easy i).congr fun s => by rw [dite_eq_left s.property])
+-      ((n.dst_easy i).congr fun s => by rw [dite_eq_right s.property])
++      ((y.dst_easy i).congr fun s => by rw [dif_pos s.property])
++      ((n.dst_easy i).congr fun s => by rw [dif_neg s.property])
+     amount_easy i := .by_cases h
+-      ((y.amount_easy i).congr fun s => by rw [dite_eq_left s.property])
+-      ((n.amount_easy i).congr fun s => by rw [dite_eq_right s.property])
++      ((y.amount_easy i).congr fun s => by rw [dif_pos s.property])
++      ((n.amount_easy i).congr fun s => by rw [dif_neg s.property])
+     small i s := ?_
+     spec s := ?_
+@@ -94,6 +94,6 @@
+     c.Emits w S (k+l+m+1) (fun s => if P s then q s else q' s) :=
+   by_cases h
+-    ((g.pull Subtype.val).congr fun s _ => by rw [ite_eq_left s.property])
+-    ((i.pull Subtype.val).congr fun s _ => by rw [ite_eq_right s.property])
++    ((g.pull Subtype.val).congr fun s _ => by rw [if_pos s.property])
++    ((i.pull Subtype.val).congr fun s _ => by rw [if_neg s.property])
+ 
+ theorem neg (h : c.Emits w S k q) :
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBSlabs.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBSlabs.lean
+@@ -195,7 +195,7 @@
+     ∑ i, (if p i then f i else 0) = ∑ᶠ i : {i // p i}, f i.val := by
+   rw [finsum_eq_sum_of_fintype, ← Fintype.sum_subtype_add_sum_subtype p]
+-  rw [Finset.sum_eq_zero (fun i (_ : i ∈ (Finset.univ : Finset {i // ¬p i})) => ite_eq_right i.property),
++  rw [Finset.sum_eq_zero (fun i (_ : i ∈ (Finset.univ : Finset {i // ¬p i})) => if_neg i.property),
+     add_zero]
+-  exact Finset.sum_congr rfl fun i _ => ite_eq_left i.property
++  exact Finset.sum_congr rfl fun i _ => if_pos i.property
+ 
+ private theorem compiled_sum (j : A.Job) :
+@@ -209,5 +209,5 @@
+     exact sum_mask (A.Pass j) _
+   · rintro ⟨k, f⟩ _ h
+-    refine Finset.sum_eq_zero fun v _ => ite_eq_right ?_
++    refine Finset.sum_eq_zero fun v _ => if_neg ?_
+     intro e
+     obtain ⟨h₁, h₂⟩ := A.bits_inj _ (k := k) (f := f)
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBRows.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseBRows.lean
+@@ -87,5 +87,5 @@
+ def decorate (j : A.Job) (r : (E.kit j.index).R) : E.Row :=
+   let t : E.Tile := ⟨j.index, r⟩
+-  ⟨((j.key, t), if E.Anchor t then j.packets (E.slot t) else A.blank), fun h => ite_eq_right h⟩
++  ⟨((j.key, t), if E.Anchor t then j.packets (E.slot t) else A.blank), fun h => if_neg h⟩
+ 
+ def emit (j : A.Job) (v : E.State j) : Multiset E.Row :=
+@@ -161,12 +161,12 @@
+         rw [Finset.sum_eq_single_of_mem (E.slot ⟨n, f a⟩) (Finset.mem_univ _)]
+         · simp
+-        · exact fun i _ hi => ite_eq_right fun e => hi e.1.symm
++        · exact fun i _ hi => if_neg fun e => hi e.1.symm
+     _ = _ := by
+         rw [Finset.sum_comm]
+         refine Finset.sum_congr rfl fun i _ => ?_
+         obtain ⟨a, ha, hu⟩ := E.each f h i b
+-        rw [Finset.sum_eq_single_of_mem a (Finset.mem_univ _), ite_eq_left ha]
++        rw [Finset.sum_eq_single_of_mem a (Finset.mem_univ _), if_pos ha]
+         · rw [Knit.exposes_tab.mp h.exposes a _ ((E.slot_position ..).mp ha)]
+-        · exact fun c _ hc => ite_eq_right fun e => hc (hu c e)
++        · exact fun c _ hc => if_neg fun e => hc (hu c e)
+ 
+ /-- Read sums of anchor quantities, e.g., number of slots, hot exponent,
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorTree.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorTree.lean
+@@ -32,5 +32,5 @@
+     intro i
+     refine (h.fix_eq Ψ i).trans ?_
+-    exact tri _ _ _ fun j hj => dite_eq_left hj
++    exact tri _ _ _ fun j hj => dif_pos hj
+   refine ⟨f, hf, fun g hg => funext fun i => ?_⟩
+   induction i using h.induction with
+@@ -257,5 +257,5 @@
+     Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+   rw [ht v]
+-  rw [subpay, ite_eq_left hc] at single
++  rw [subpay, if_pos hc] at single
+   exact single.trans (Nat.le_add_left ..)
+ 
+@@ -286,5 +286,5 @@
+     · next hr => rw [hab _ (hp.send_lt (v, (p v).2) ⟨mt (hp.root_iff v).mpr hr, rfl⟩)]
+   )
+-  refine ⟨n, fun v => ⟨fun e => (hn v).trans (ite_eq_left e), fun i hc => ?_⟩⟩
++  refine ⟨n, fun v => ⟨fun e => (hn v).trans (if_pos e), fun i hc => ?_⟩⟩
+   have hr : ¬root (G.flip (v, i)).1 = true := mt (hp.root_iff _).mp hc.1
+   have he : up (G.flip (v, i)).1 = (v, i) := by
+@@ -328,8 +328,8 @@
+     have hc : child G p v i := by
+       by_contra hc
+-      rw [subpay, ite_eq_right hc] at hi'
++      rw [subpay, if_neg hc] at hi'
+       omega
+     rw [←(hn v).2 i hc] at lo' hi'
+-    rw [subpay, ite_eq_left hc] at hi'
++    rw [subpay, if_pos hc] at hi'
+     refine ih _ ?_ lo' hi'
+     change x - n _ < x - n v
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorProgress.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorProgress.lean
+@@ -81,5 +81,5 @@
+     ∃ d, p d.1 = i ∧ i ≠ j ∧ p (G.flip d).1 = j := by
+   by_contra hn
+-  have : wt G p i j = 0 := sum_eq_zero fun d _ => ite_eq_right (not_exists.mp hn d)
++  have : wt G p i j = 0 := sum_eq_zero fun d _ => if_neg (not_exists.mp hn d)
+   omega
+ 
+@@ -146,5 +146,5 @@
+   rw [sum_comm]
+   by_cases hv : p v = i
+-  · rw [ite_eq_left hv]
++  · rw [if_pos hv]
+     refine sum_congr rfl fun t _ => ?_
+     rw [sum_filter, sum_eq_single_of_mem (p (G.flip (v, t)).1) (mem_univ _)]
+@@ -235,10 +235,10 @@
+     refine sum_le_sum fun j _ => ?_
+     by_cases ej : f j = i
+-    · rw [ite_eq_left ej]
++    · rw [if_pos ej]
+       split
+       · exact Nat.le_add_right ..
+       · rw [wt_symm, zero_add, ←ej]
+         exact (h.heavy j (by rwa [ej, ne_comm])).le
+-    · rw [ite_eq_right ej]
++    · rw [if_neg ej]
+       exact Nat.zero_le _
+   _ ≤ _ := by
+@@ -315,5 +315,5 @@
+   by_cases e : j = f i
+   · simp [e, h.idem]
+-  · rw [ite_eq_right e, add_zero]
++  · rw [if_neg e, add_zero]
+     split <;> omega
+ 
+@@ -331,5 +331,5 @@
+     by_cases hi : f i = i
+     · by_cases hj : f j = j <;> simp [hi, hj]
+-    · rw [ite_eq_right hi]
++    · rw [if_neg hi]
+       omega
+   have full : Q * G.cross p ≤
+@@ -344,5 +344,5 @@
+     by_cases hi : f i = i
+     · simp [s, hi]
+-    · simp only [s, ite_eq_right hi, ←mul_sum]
++    · simp only [s, if_neg hi, ←mul_sum]
+       exact le_trans (Nat.le_add_right _ _) (h.heavy i hi).le
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorDecision.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorDecision.lean
+@@ -54,5 +54,5 @@
+     have pos : 0 < t.val := by
+       by_contra he
+-      have : below w t = 0 := sum_eq_zero fun j _ => ite_eq_right (by omega)
++      have : below w t = 0 := sum_eq_zero fun j _ => if_neg (by omega)
+       omega
+     let x : Fin M := ⟨t.val-1, by omega⟩
+@@ -72,5 +72,5 @@
+     rw [below_plus]
+     rw [show (∑ j, if j ≤ last then w j else 0) = ∑ j, w j from
+-      sum_congr rfl fun j _ => ite_eq_left (by omega)]
++      sum_congr rfl fun j _ => if_pos (by omega)]
+     exact Nat.mul_lt_mul_of_pos_right k.isLt (Nat.pos_of_ne_zero hd))
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorBlock.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorBlock.lean
+@@ -163,5 +163,5 @@
+   have eq (v) : (c v).1 = h (p v) := by
+     have e : ∃ u, p u = p v := ⟨v, rfl⟩
+-    rw [show h _ = _ from dite_eq_left e]
++    rw [show h _ = _ from dif_pos e]
+     exact hc.agree hp v _ e.choose_spec.symm
+   have eq' : (fun v => (c v).1) = h ∘ p := funext eq
+@@ -177,5 +177,5 @@
+       funext s
+       simp [tot, not_exists.mp e]
+-    rw [totals, show h i = _ from dite_eq_right e]
++    rw [totals, show h i = _ from dif_neg e]
+     exact h₀ok i
+ 
+--- a/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorRound.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Diagonal/SeparatorRound.lean
+@@ -99,6 +99,6 @@
+     total G p Q h i (some (mass k)) = wt G p i (targetsOf (h i) k) := by
+   rw [census, sum_eq_single_of_mem (targetsOf (h i) k) (mem_univ _)]
+-  · rw [ite_eq_left]; rfl
+-  · exact fun _ _ e => by rw [ite_eq_right]; exact e
++  · rw [if_pos]; rfl
++  · exact fun _ _ e => by rw [if_neg]; exact e
+ 
+ theorem totalElig (i k) :
+@@ -114,5 +114,5 @@
+     · rfl
+   · intro _ _ hj
+-    rw [ite_eq_right]; exact fun e => hj e.1
++    rw [if_neg]; exact fun e => hj e.1
+ 
+ theorem solution_iff :
+--- a/OAI/NumberTheory/Transcendence/Tensor/Robust/Table.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Robust/Table.lean
+@@ -144,5 +144,5 @@
+   simp only [Table.power, ← Finset.sum_neg_distrib,
+     Real.rpow_sum_of_pos (by norm_num : (0 : ℝ) < 2)]
+-  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => h _ _
++  exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => h _ _
+ 
+ end
+--- a/OAI/NumberTheory/Transcendence/Tensor/Robust/TablePush.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Robust/TablePush.lean
+@@ -47,10 +47,10 @@
+   · intro i x
+     rw [power_row, norm_prod]
+-    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => hnorm _ _
++    exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun _ _ => hnorm _ _
+   · intro i
+     rw [← Fintype.prod_sum fun k c => w (i k) c]
+     simp only [Table.power, ← Finset.sum_neg_distrib,
+       Real.rpow_sum_of_pos (by norm_num : (0 : ℝ) < 2)]
+-    exact Finset.prod_le_prod₀
++    exact Finset.prod_le_prod
+       (fun _ _ => Finset.sum_nonneg fun _ _ => hnonneg _ _)
+       fun _ _ => hsum _
+--- a/OAI/NumberTheory/Transcendence/Tensor/Robust/Final.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/Robust/Final.lean
+@@ -228,6 +228,6 @@
+     unfold triple ind
+     by_cases hx : Diagonal x
+-    · exact (ite_eq_left hx).trans (ite_eq_left hx).symm
+-    · exact (ite_eq_right hx).trans (ite_eq_right hx).symm
++    · exact (if_pos hx).trans (if_pos hx).symm
++    · exact (if_neg hx).trans (if_neg hx).symm
+   exact h.pull fun _ _ _ he => he.2.1 d
+ 
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Fermion.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Fermion.lean
+@@ -160,5 +160,5 @@
+     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, tag]
+   by_cases he : i.val.card = j.val.card
+-  · simp only [ite_eq_left he]
++  · simp only [if_pos he]
+     rw [h H E s i j he α β, ← sum_add_distrib]
+     refine sum_congr rfl (fun a _ ↦ ?_)
+@@ -283,5 +283,5 @@
+       (Matrix.of fun i j : Fin k ↦ f (I.orderEmbOfFin hI i) (J.orderEmbOfFin hJ j)).det := by
+   subst k
+-  rw [stateMinor, dite_eq_left hJ]
++  rw [stateMinor, dif_pos hJ]
+ 
+ private theorem sum_powersetCard_fin_val {M : Type*} [AddCommMonoid M] (N k : ℕ)
+@@ -349,5 +349,5 @@
+         have hc : S.card ≠ I.card := fun h ↦ hout (mem_powersetCard.mpr ⟨mem_powerset.mp hS, h⟩)
+         simp [F, pascalMinor, stateMinor, hc]
+-  · rw [stateMinor, dite_eq_right hJ]
++  · rw [stateMinor, dif_neg hJ]
+     symm
+     apply sum_eq_zero
+@@ -374,5 +374,5 @@
+   classical
+   unfold pascalMinor stateMinor
+-  rw [dite_eq_left rfl]
++  rw [dif_pos rfl]
+   rw [Matrix.det_of_isLowerTriangular]
+   · simp
+@@ -395,5 +395,5 @@
+   classical
+   by_cases hc : J.card = I.card
+-  · simp only [pascalMinor, stateMinor, dite_eq_left hc, Matrix.det_apply', Matrix.of_apply] at h
++  · simp only [pascalMinor, stateMinor, dif_pos hc, Matrix.det_apply', Matrix.of_apply] at h
+     obtain ⟨σ, _, hσ⟩ := exists_ne_zero_of_sum_ne_zero h
+     have hle (i : Fin I.card) : J.orderEmbOfFin hc i ≤ I.orderEmbOfFin rfl (σ i) := by
+@@ -494,5 +494,5 @@
+       have hc : (∅ : Finset ℕ).card ≠ i.val.card := by
+         simpa using (label_nonempty i).card_pos.ne
+-      exact hn (by rw [pascalMinor, stateMinor, dite_eq_right hc])
++      exact hn (by rw [pascalMinor, stateMinor, dif_neg hc])
+     · rw [mem_states, Int.ofNat_le]
+       rcases eq_or_weight_lt_of_pascalMinor_ne_zero hn with he | he
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Wick.lean
+@@ -851,5 +851,5 @@
+   by_cases hrs : r = s
+   · subst s
+-    rw [ite_eq_left (rfl : r = r), Matrix.one_apply]
++    rw [if_pos (rfl : r = r), Matrix.one_apply]
+     have hsq : (wedgeSign r α.val : K) * (wedgeSign r α.val : K) = 1 := by
+       rw [← Int.cast_mul, wedgeSign_mul_self, Int.cast_one]
+@@ -865,9 +865,9 @@
+     have hera : (α.erase s).val = α.val.erase s.val := rfl
+     have hcomm : (α.insert r).erase s = (α.erase s).insert r := Subtype.ext (erase_insert_of_ne hn)
+-    rw [ite_eq_right hrs, Matrix.zero_apply]
++    rw [if_neg hrs, Matrix.zero_apply]
+     by_cases hr : r.val ∈ α.val <;> by_cases hs : s.val ∈ α.val <;>
+       simp [hr, hs, creation_apply, annihilation_apply, hins, hera, hn, hn.symm, hcomm]
+     by_cases hb : (α.erase s).insert r = β
+-    · rw [ite_eq_left hb, ite_eq_left hb, wedgeSign_insert _ hr, wedgeSign_erase _ hs]
++    · rw [if_pos hb, if_pos hb, wedgeSign_insert _ hr, wedgeSign_erase _ hs]
+       rcases lt_or_gt_of_ne hn with h | h
+       · simp [h, not_lt_of_gt h, mul_comm]
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Kernel.lean
+@@ -252,5 +252,5 @@
+     P.toLaurent.coeff n = P.coeff n := by
+   rw [LaurentPolynomial.coeff_toLaurent]
+-  exact Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective _ n
++  exact Finsupp.mapDomain_apply Nat.castEmbedding.injective _ n
+ 
+ private theorem coeff_toLaurent_neg (P : Polynomial ℤ) (n : ℕ) :
+@@ -723,5 +723,5 @@
+       (if α = β then 1 else 0) := by
+   by_cases h : α = β
+-  · simp only [mixedNormal, ite_eq_left h, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single,
++  · simp only [mixedNormal, if_pos h, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single,
+       Finsupp.support_single _ (one_ne_zero : (1 : ℤ) ≠ 0), Finset.sum_singleton,
+       Finsupp.single_eq_same]
+@@ -747,5 +747,5 @@
+     simpa only [hp, ite_true, sum_empty_residual] using
+       eventually_coeff_clear_full f g a _ hf hg (mixedNormal p.residual α β) s
+-  · simpa only [ite_eq_right hp] using eventually_coeff_clear_partial f g a _ _
++  · simpa only [if_neg hp] using eventually_coeff_clear_partial f g a _ _
+       (p.poleOrder_le_of_residual_ne_nil Prod.snd hlen hp) hf hg (mixedNormal p.residual α β) s
+ 
+--- a/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean
+@@ -229,5 +229,5 @@
+   let v (i : Fin I.card) : ℤ := (-1) ^ I.orderEmbOfFin rfl i
+   change _ * (Matrix.of (fun i j ↦ v i * A i j)).det = _
+-  rw [Matrix.det_mul_column, pairing, stateMinor, dite_eq_left h, pairingSign, pow_add]
++  rw [Matrix.det_mul_column, pairing, stateMinor, dif_pos h, pairingSign, pow_add]
+   have hs : (∑ i : Fin I.card, I.orderEmbOfFin rfl i) = ∑ i ∈ I, i := by
+     conv_rhs => rw [← I.map_orderEmbOfFin_univ rfl]
+@@ -401,5 +401,5 @@
+   by_cases he : e = w
+   · subst w
+-    rw [ite_eq_left rfl]
++    rw [if_pos rfl]
+     by_cases hg0 : g e = 0
+     · simp [hg0]
+@@ -414,5 +414,5 @@
+       exact hd (hf _ hn)
+     simp [hfd, hfb]
+-  · rw [ite_eq_right he]
++  · rw [if_neg he]
+     have hgw : g w = 0 := by
+       by_contra hn
+--- a/OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Crossing.lean
++++ b/OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Crossing.lean
+@@ -341,7 +341,5 @@
+   refine le_of_mul_le_mul_right ?_ hnp
+   rw [add_mul (max _ _), div_mul_cancel₀ _ hnp.ne', max_mul_of_nonneg _ _ hnp.le]
+-  convert hv using 1
+-  · ring
+-  · unfold cost; ring_nf
++  convert hv using 1 <;> first | rfl | ring1 | (unfold cost; ring_nf)
+ 
+ /-! ## Splitting a moving leg
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/BlockRestrictions.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/BlockRestrictions.lean
+@@ -98,5 +98,5 @@
+     · rw [hx, zero_mul]
+     have : k a (x, y, f) = 0 := by
+-      refine ite_eq_right ?_
++      refine if_neg ?_
+       rintro ⟨z, r, hz⟩
+       exact hi (ht _ a.property _ _ _ _ r hx hz)
+@@ -115,5 +115,5 @@
+     dsimp only [k]
+     have heq : f a = f b := hf a b
+-    rw [ite_eq_left (show P a x (f a) from heq.symm ▸
++    rw [if_pos (show P a x (f a) from heq.symm ▸
+       (show P a x (f b) from ⟨x, L.refl _ _, hx⟩)), heq]
+   · rename_i hf
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/API.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/API.lean
+@@ -52,5 +52,5 @@
+   intro a ha
+   obtain ⟨n, rfl⟩ := Subring.mem_bot.mp ha
+-  exact p.ultra.apply_intCast_le_one (by simp) (map_one v) (by simp)
++  exact p.ultra.apply_intCast_le_one
+ 
+ end FlexPrice
+--- a/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Relay.lean
++++ b/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Relay.lean
+@@ -65,5 +65,5 @@
+   have hk (i) : K.subtype (k i) = R.k i := (map_intCast _ _).trans (hf i)
+   have hk_le : p.val (A.L.prod B.L) k ≤ ↑(r * Real.log 2) := by
+-    have hi (i) : v (k i) ≤ 1 := p.ultra.apply_intCast_le_one (by simp) (map_one v) (by simp)
++    have hi (i) : v (k i) ≤ 1 := p.ultra.apply_intCast_le_one
+     refine (upper hp _ hi).trans (htp ?_)
+     rw [show K.subtype ∘ k = R.k from funext hk]
+--- a/OAI/NumberTheory/Beal/Profile/RasterDensity.lean
++++ b/OAI/NumberTheory/Beal/Profile/RasterDensity.lean
+@@ -107,5 +107,5 @@
+   have hbot (r) : ⊥ < F r := (EReal.bot_lt_coe _).trans (hF r)
+   have ge {r} (hr : l < r) : (g r : EReal) = min (F r) M := by
+-    rw [show g r = _ from ite_eq_left hr]
++    rw [show g r = _ from if_pos hr]
+     exact EReal.coe_toReal
+       ((min_le_right ..).trans_lt (EReal.coe_lt_top _)).ne
+@@ -115,9 +115,9 @@
+     · rw [← EReal.coe_le_coe_iff, ge h]
+       exact le_min (hF r).le (EReal.coe_le_coe_iff.mpr (hM r hr))
+-    · exact le_of_eq ((he r hr ((not_lt.mp h).trans_lt hl')).trans (ite_eq_right h).symm)
++    · exact le_of_eq ((he r hr ((not_lt.mp h).trans_lt hl')).trans (if_neg h).symm)
+   have ga (r) : a ≤ g r := by
+     by_cases h : l < r
+     · exact (hf.le (hl.trans h)).trans (hgf _ (hl.trans h))
+-    · exact (show g r = a from ite_eq_right h).ge
++    · exact (show g r = a from if_neg h).ge
+   have hgl : LowerSemicontinuous g := by
+     intro r t ht
+@@ -129,5 +129,5 @@
+       rw [← EReal.coe_lt_coe_iff, ge kx]
+       exact lt_min hx ht.2
+-    · rw [show g r = a from ite_eq_right h] at ht
++    · rw [show g r = a from if_neg h] at ht
+       exact Eventually.of_forall fun x => ht.trans_le (ga x)
+   have hg : Radial a g := by
+@@ -137,8 +137,8 @@
+       · rw [← EReal.coe_le_coe_iff, ge h]
+         exact min_le_right ..
+-      · rw [show g r = a from ite_eq_right h]
++      · rw [show g r = a from if_neg h]
+         exact (hf.le hr).trans (hM _ hr)
+     · filter_upwards [mem_nhdsWithin_of_mem_nhds (ge_mem_nhds hl)]
+-      exact fun r hr => ite_eq_right (not_lt.mpr hr)
++      exact fun r hr => if_neg (not_lt.mpr hr)
+   refine ⟨g, hg, hgl, hgf, ?_⟩
+   rw [cost_of_ge μ hgf, ← setIntegral_eq_integral_of_ae_compl_eq_zero (s := Ioi l)]
+@@ -151,5 +151,5 @@
+     exact min_le_left ..
+   · refine Spectrum.positive.mono fun r hr hlo => ?_
+-    rw [show g r = a from ite_eq_right hlo, he r hr ((not_lt.mp hlo).trans_lt hl'), sub_self]
++    rw [show g r = a from if_neg hlo, he r hr ((not_lt.mp hlo).trans_lt hl'), sub_self]
+ 
+ end
+--- a/OAI/NumberTheory/ABC/Witt/Basic.lean
++++ b/OAI/NumberTheory/ABC/Witt/Basic.lean
+@@ -75,10 +75,10 @@
+   generalize j.val = n
+   by_cases h : n < i
+-  · rw [ite_eq_right (ne_of_lt h), iterate_verschiebung_coeff_eq_zero _ h]
++  · rw [if_neg (ne_of_lt h), iterate_verschiebung_coeff_eq_zero _ h]
+   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (Nat.le_of_not_gt h)
+   rw [iterate_verschiebung_coeff]
+   cases k with
+   | zero => simp
+-  | succ k => rw [ite_eq_right (by omega), teichmuller_coeff_pos _ _ _ (Nat.zero_lt_succ k)]
++  | succ k => rw [if_neg (by omega), teichmuller_coeff_pos _ _ _ (Nat.zero_lt_succ k)]
+ 
+ end
+@@ -117,5 +117,5 @@
+     next h =>
+       obtain rfl := Fin.ext h
+-      exact Or.inr (ite_eq_right hj)
++      exact Or.inr (if_neg hj)
+     · exact Or.inl rfl
+ 
+@@ -141,5 +141,5 @@
+   conv_lhs => rw [← sum_single x, Finset.mul_sum]
+   simp only [teich_mul_single]
+-  rw [slot_sum_single, ite_eq_left (Finset.mem_univ _)]
++  rw [slot_sum_single, if_pos (Finset.mem_univ _)]
+ 
+ /-- Pure-slot multiplication; equation (pure) of §2. -/
+@@ -312,5 +312,5 @@
+       simp
+     | succ i =>
+-      rw [ite_eq_left (Nat.zero_lt_succ _)]
++      rw [if_pos (Nat.zero_lt_succ _)]
+       exact WittVector.mul_charP_coeff_succ x i
+ 
+@@ -326,7 +326,7 @@
+   rw [slot_p_mul]
+   cases i with
+-  | zero => rw [ite_eq_right (lt_irrefl _)]; exact hx
++  | zero => rw [if_neg (lt_irrefl _)]; exact hx
+   | succ i =>
+-    rw [ite_eq_left (Nat.zero_lt_succ _)]
++    rw [if_pos (Nat.zero_lt_succ _)]
+     simp [hi]
+ 
+--- a/OAI/NumberTheory/ABC/Witt/Shape.lean
++++ b/OAI/NumberTheory/ABC/Witt/Shape.lean
+@@ -47,5 +47,5 @@
+     · rw [slot_single, slot_single, slot_single]; split <;> simp
+     · intro k hk
+-      rw [slot_single, ite_eq_right (by omega)]
++      rw [slot_single, if_neg (by omega)]
+ 
+ @[simp] lemma slot_final (x : R) (j : Fin (n+1)) :
+@@ -70,5 +70,5 @@
+   · rintro ⟨x,rfl⟩
+     ext
+-    rw [slot_trunc, slot_final, Fin.val_castLE, ite_eq_right (by omega), slot_zero]
++    rw [slot_trunc, slot_final, Fin.val_castLE, if_neg (by omega), slot_zero]
+ 
+ private def ghostFun (x : W p (n+1) R) :=
+@@ -140,5 +140,5 @@
+ lemma reflects_final : (final_op p n).Reflects := by
+   intro _
+-  refine ⟨Fin.last n, ?_, fun x => ite_eq_left rfl⟩
++  refine ⟨Fin.last n, ?_, fun x => if_pos rfl⟩
+   exact (mul_one _).trans (one_mul _).symm
+ 
+--- a/OAI/NumberTheory/Beal/Profile/Saturation.lean
++++ b/OAI/NumberTheory/Beal/Profile/Saturation.lean
+@@ -36,5 +36,5 @@
+   have hv : L.av v = 1 := hl.sep x y hxy
+   have h := hu.trans_eq hv.symm
+-  simpa only [sub_add_cancel, max_eq_right hu.le, hv] using L.ultra.add_eq_max_of_ne L.av.map_neg h.ne
++  simpa only [sub_add_cancel, max_eq_right hu.le, hv] using L.ultra.add_eq_max_of_ne h.ne
+ 
+ lemma Labels.inj (hl : Labels L q l) :
+--- a/OAI/Combinatorics/WeakComposition.lean
++++ b/OAI/Combinatorics/WeakComposition.lean
+@@ -216,5 +216,5 @@
+   have hH : (harmonic (d+n) : ℝ) - harmonic n ≤ log ((d : ℝ) / n + 1) := by
+     have A := strictAnti_eulerMascheroniSeq'.antitone (show n ≤ d+n by omega)
+-    rw [eulerMascheroniSeq', eulerMascheroniSeq', ite_eq_right hn', ite_eq_right i.pos.ne'] at A
++    rw [eulerMascheroniSeq', eulerMascheroniSeq', if_neg hn', if_neg i.pos.ne'] at A
+     push_cast at A
+     rw [div_add_one hn.ne', log_div (by positivity) hn.ne']
+@@ -236,5 +236,5 @@
+         apply mul_le_mul_of_nonneg_left _ (by positivity)
+         have A := eulerMascheroniConstant_lt_eulerMascheroniSeq' (k.val i)
+-        rw [eulerMascheroniSeq', ite_eq_right h] at A
++        rw [eulerMascheroniSeq', if_neg h] at A
+         linear_combination A.le
+     _ ≤ _ := by
+--- a/OAI/NumberTheory/Beal/Segre/Roof.lean
++++ b/OAI/NumberTheory/Beal/Segre/Roof.lean
+@@ -145,9 +145,9 @@
+   rw [← hf0] at hr
+   rcases hr.lt_or_gt with hr | hr
+-  · rw [max_eq_left hr.le, ite_eq_right hr.ne', neg_zero]
++  · rw [max_eq_left hr.le, if_neg hr.ne', neg_zero]
+     refine (hasDerivAt_const 0 (rest h s j r)).congr_of_eventuallyEq ?_
+     filter_upwards [hf.continuousAt.eventually_lt continuousAt_const hr] with t ht
+     exact (roof_single ..).trans (max_eq_left ht.le)
+-  · rw [max_eq_right hr.le, ite_eq_left rfl]
++  · rw [max_eq_right hr.le, if_pos rfl]
+     refine hf.congr_of_eventuallyEq ?_
+     filter_upwards [continuousAt_const.eventually_lt hf.continuousAt hr] with t ht
+--- a/OAI/NumberTheory/Beal/Degree/SingularValues.lean
++++ b/OAI/NumberTheory/Beal/Degree/SingularValues.lean
+@@ -125,5 +125,5 @@
+     rcases Int.units_eq_one_or (σ.sign) with h | h <;> rw [h] <;> simp [v.map_neg]
+   rw [map_mul, this, one_mul, map_prod]
+-  exact Finset.prod_le_prod₀ (fun i _ => v.nonneg _) fun i _ => h _ _
++  exact Finset.prod_le_prod (fun i _ => v.nonneg _) fun i _ => h _ _
+ 
+ variable {v} {A B : GL n K} {a b : ℝ}
+@@ -302,5 +302,5 @@
+       exact div_le_one_of_le₀ (bm _ _ hl.1) (v.nonneg _)
+     · simp
+-  have xi : x i = 0 := ite_eq_right (fun h => h.2 rfl)
++  have xi : x i = 0 := if_neg (fun h => h.2 rfl)
+   obtain ⟨Y, iy, Hy⟩ := shear hv i x hx xi
+   have col k l : (A*(W*Y)) k l = B k l + B k i * x l := by
+@@ -308,5 +308,5 @@
+   refine ⟨i, hi, W*Y, (iso_swap ..).mul hv iy, ?_, ?_, ?_, ?_⟩
+   · intro k l hl
+-    have : x l = 0 := ite_eq_right (fun h => hl h.1)
++    have : x l = 0 := if_neg (fun h => hl h.1)
+     rw [col, this, mul_zero, add_zero, b, Equiv.swap_apply_of_ne_of_ne]
+     · exact ne_of_mem_of_not_mem hi hl |>.symm
+@@ -322,5 +322,5 @@
+       exact not_not.mp fun h' => (v.pos h').not_ge hm
+     · dsimp only [x]
+-      rw [ite_eq_left (And.intro hl hil), mul_neg, mul_div_cancel₀ _ h, add_neg_cancel]
++      rw [if_pos (And.intro hl hil), mul_neg, mul_div_cancel₀ _ h, add_neg_cancel]
+   · intro k
+     rw [col, col i, xi, mul_zero, add_zero, mul_zero, add_zero]
+@@ -361,8 +361,8 @@
+       have hk : k ∈ s := not_not.mp fun h => hn (yz _ _ h hi)
+       refine ⟨hk, or_iff_not_imp_left.mpr fun h => ?_⟩
+-      simpa only [ite_eq_right h, ite_eq_left] using ρlt k
++      simpa only [if_neg h, if_pos] using ρlt k
+     · obtain ⟨hk,r⟩ := zt _ _ (Finset.mem_erase.mpr ⟨h,hl⟩) hn
+       obtain ⟨hki,hks⟩ := Finset.mem_erase.mp hk
+-      exact ⟨hks, by simpa only [ite_eq_right hki, ite_eq_right h] using r⟩
++      exact ⟨hks, by simpa only [if_neg hki, if_neg h] using r⟩
+ 
+ end echelon
+--- a/OAI/NumberTheory/Beal/Degree/Determinant.lean
++++ b/OAI/NumberTheory/Beal/Degree/Determinant.lean
+@@ -43,5 +43,5 @@
+     · rw [td, max_eq_left ‹_›, exp_sp]
+     · rename_i h
+-      rw [ite_eq_left rfl, max_eq_right (le_of_not_ge h), exp_sp]
++      rw [if_pos rfl, max_eq_right (le_of_not_ge h), exp_sp]
+   obtain ⟨P,Q,hp,hq,hA⟩ := hs.right hv ir
+   rw [← exp_le_exp, ← md, exp_sum]
+@@ -56,5 +56,5 @@
+         _ = (A * R * Q⁻¹) i j := by
+           rw [Matrix.mul_apply, Units.val_mul, Matrix.mul_apply]
+-          exact Finset.sum_congr rfl fun _ _ => by unfold M; rw [of_apply, ite_eq_left hi]
++          exact Finset.sum_congr rfl fun _ _ => by unfold M; rw [of_apply, if_pos hi]
+         _ = _ := by rw [hA, mul_inv_cancel_right]
+     rw [heq, mul_dia, map_mul]
+--- a/OAI/NumberTheory/Beal/Degree/Tensor.lean
++++ b/OAI/NumberTheory/Beal/Degree/Tensor.lean
+@@ -156,5 +156,5 @@
+       rw [total_apply]
+       exact Finset.sum_eq_zero fun x _ => mul_eq_zero_of_right _
+-        (Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right hj))
++        (Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj))
+     · simp
+   rw [Nat.card_eq_fintype_card, val, ← hsum]
+--- a/OAI/NumberTheory/Transcendence/Shared/PolyAction/Basic.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/PolyAction/Basic.lean
+@@ -97,8 +97,8 @@
+   by_cases hm : m ∈ Set.range idx
+   · obtain ⟨i, rfl⟩ := hm
+-    simp [coeff_monomial, hi.eq_iff]
++    simp [coeff_sum, coeff_monomial, hi.eq_iff]
+   · have hne (i : I) : idx i ≠ m := fun h => hm ⟨i, h⟩
+     have hz : coeff m p = 0 := notMem_support_iff.mp fun h => hm (hp _ h)
+-    simp [coeff_monomial, hne, hz]
++    simp [coeff_sum, coeff_monomial, hne, hz]
+ 
+ section subMat
+@@ -131,5 +131,5 @@
+   intro i m hm
+   rw [monoEval_X, mem_support_iff, coeff_monomial] at hm
+-  exact ⟨i, of_not_not fun h => hm (ite_eq_right h)⟩
++  exact ⟨i, of_not_not fun h => hm (if_neg h)⟩
+ 
+ variable {out inp f}
+@@ -264,5 +264,5 @@
+     coeff 0 (affine M b i) = b i := by
+   classical
+-  simp [affine, coeff]
++  simp [affine, coeff_add, coeff_sum, coeff_C_mul]
+ 
+ @[simp] lemma coeff_single_affine (i : τ) (j : σ) :
+@@ -270,5 +270,5 @@
+   classical
+   have ne : 0 ≠ Finsupp.single j (1 : ℕ) := Ne.symm (by simp)
+-  simp [affine, coeff, coeff_X, coeff_C, ne,
++  simp [affine, coeff_add, coeff_sum, coeff_C_mul, coeff_X, coeff_C, ne,
+     (Finsupp.single_left_injective (one_ne_zero (α := ℕ))).eq_iff]
+ 
+@@ -290,5 +290,5 @@
+       exact .inl ⟨j, rfl, h⟩
+     push Not at hs
+-    simp [affine, coeff, coeff_X, coeff_C, hz, hs] at h
++    simp [affine, coeff_add, coeff_sum, coeff_C_mul, coeff_X, coeff_C, hz, hs] at h
+   · rintro (⟨j, rfl, hj⟩ | ⟨rfl, hb⟩)
+     · rwa [coeff_single_affine]
+--- a/OAI/NumberTheory/Beal/Degree/Action.lean
++++ b/OAI/NumberTheory/Beal/Degree/Action.lean
+@@ -105,5 +105,4 @@
+   have ha : affine A 0 0 = ∑ i, X i := by simp [affine, h]
+   rw [mat, subMat_apply, monoEval_idx, mon_zero, ha]
+-  unfold MvPolynomial.coeff
+   rw [coeff_sum_X_pow_of_fintype,
+     Finsupp.sum_fintype _ _ (fun _ => rfl)]
+--- a/OAI/NumberTheory/Beal/Degree/Interpolation.lean
++++ b/OAI/NumberTheory/Beal/Degree/Interpolation.lean
+@@ -63,5 +63,5 @@
+ 
+ private theorem norm_one (hv : IsNonarchimedean v) {x : K} (h : v (x-1) < 1) : v x = 1 := by
+-  simpa using hv.add_eq_right_of_lt (AbsoluteValue.map_neg _) (a := x-1) (b := (1 : K)) (by simpa using h)
++  simpa using hv.add_eq_right_of_lt (x := x-1) (y := (1 : K)) (by simpa using h)
+ 
+ private theorem tree (hv : IsNonarchimedean v)
+@@ -84,5 +84,5 @@
+     · exact fun x h => (mem_union.mp h).elim (hm₁ x) (hm₀ x)
+     · intro x h y k
+-      rw [sub_eq_add_neg, hv.add_eq_left_of_lt (AbsoluteValue.map_neg _), hx x h]
++      rw [sub_eq_add_neg, hv.add_eq_left_of_lt, hx x h]
+       rw [v.map_neg, hx x h]; exact hn₀ y k
+ 
+@@ -133,5 +133,5 @@
+     split
+     · subst l
+-      exact prod_eq_one fun i _ => (he i _ le_rfl).trans (ite_eq_left rfl)
++      exact prod_eq_one fun i _ => (he i _ le_rfl).trans (if_pos rfl)
+     · rename_i h
+       obtain ⟨i,hil⟩ : ∃ i, ν l i < ν m i := by
+@@ -139,5 +139,5 @@
+         have e := (sum_eq_sum_iff_of_le (fun i _ => hh i)).mp ((hd m).trans (hd l).symm)
+         exact h (hi (funext fun i => (e i (mem_univ i)).symm))
+-      exact prod_eq_zero (mem_univ i) ((he i _ hil.le).trans (ite_eq_right hil.ne))
++      exact prod_eq_zero (mem_univ i) ((he i _ hil.le).trans (if_neg hil.ne))
+   have formula :
+       ∑ x : ∀ i, s i, (∑ l, c l * ∏ i, (x i : K)^ν l i) * ∏ i, w i (x i) = c m := by
+@@ -151,5 +151,5 @@
+   refine mul_le_mul (hc _ fun i => hx i _) ?_ (v.nonneg _) (exp_pos _).le
+   rw [map_prod, ← hd m, Nat.cast_sum, mul_sum, exp_sum]
+-  exact prod_le_prod₀ (fun _ _ => v.nonneg _) (fun i _ => hw i _)
++  exact prod_le_prod (fun _ _ => v.nonneg _) (fun i _ => hw i _)
+ 
+ end OAI.NumberTheory.Beal.Degree
+--- a/OAI/NumberTheory/Beal/Degree/Multinomial.lean
++++ b/OAI/NumberTheory/Beal/Degree/Multinomial.lean
+@@ -20,5 +20,5 @@
+ theorem av_eq_one_of_coprime (hv : IsNonarchimedean v) (hp : v p < 1)
+     {m : ℕ} (h : p.Coprime m) : v m = 1 := by
+-  apply (hv.apply_natCast_le_one (map_zero_le v 1) (map_one v)).eq_or_lt.resolve_right
++  apply (hv.apply_natCast_le_one).eq_or_lt.resolve_right
+   intro hm
+   obtain ⟨x,y,e⟩ := h.isCoprime
+@@ -26,5 +26,5 @@
+   have small (a : ℤ) {b : K} (hb : v b < 1) : v ((a:K)*b) < 1 := by
+     rw [map_mul]
+-    exact (mul_le_of_le_one_left (v.nonneg _) (hv.apply_intCast_le_one (map_zero_le v 1) (map_one v) v.map_neg)).trans_lt hb
++    exact (mul_le_of_le_one_left (v.nonneg _) (hv.apply_intCast_le_one)).trans_lt hb
+   have := (hv _ _).trans_lt (max_lt (small x hp) (small y hm))
+   simp [e'] at this
+--- a/OAI/NumberTheory/Beal/Degree/Span.lean
++++ b/OAI/NumberTheory/Beal/Degree/Span.lean
+@@ -177,5 +177,5 @@
+   have right : exp (∑ i, (n*t + d i / t) * log (v p)) ≤ v (rep d H.val h l) := by
+     rw [rep_apply, map_prod, exp_sum]
+-    apply Finset.prod_le_prod₀ (fun _ _ => (exp_pos _).le)
++    apply Finset.prod_le_prod (fun _ _ => (exp_pos _).le)
+     intro i _
+     rw [show h i = Homog.hub (d i) from rfl, Homog.fromHub _ _ (hh i)]
+--- a/OAI/NumberTheory/Beal/Sensor/NoiseProfile.lean
++++ b/OAI/NumberTheory/Beal/Sensor/NoiseProfile.lean
+@@ -127,5 +127,5 @@
+   by_cases e : c.pivot r = j
+   · simp [pay, comp, e, h]
+-  · rw [pay, ite_eq_right e]
++  · rw [pay, if_neg e]
+     unfold comp; split; exact le_rfl; exact c.full_nonneg r
+ 
+@@ -188,8 +188,8 @@
+   · rw [(listen_eq_zero (f := c.comp _)).mpr ?_, sub_zero, listen, resid_eq, lid_eq]
+     · rfl
+-    · rw [comp, ite_eq_left rfl]
++    · rw [comp, if_pos rfl]
+       exact h.line_nonneg hr _
+   · intro j _ hj
+-    rw [listen, listen, comp, ite_eq_right (Ne.symm hj), sub_self]
++    rw [listen, listen, comp, if_neg (Ne.symm hj), sub_self]
+ 
+ end Valid
+--- a/OAI/NumberTheory/Beal/Sensor/Port.lean
++++ b/OAI/NumberTheory/Beal/Sensor/Port.lean
+@@ -47,5 +47,5 @@
+ theorem channel_eq_cap (h : ∀ k ≠ j, c.cap r ≤ p.line k r) :
+     p.channel c lower j r = c.cap r :=
+-  ite_eq_left (fun _ => h)
++  if_pos (fun _ => h)
+ 
+ theorem channel_upper : p.channel c false j = c.cap := by
+--- a/OAI/NumberTheory/Beal/Sensor/Signals.lean
++++ b/OAI/NumberTheory/Beal/Sensor/Signals.lean
+@@ -112,5 +112,5 @@
+     refine ⟨hb, fun i j => (R.channel_iff hb _ _ _).mpr ?_⟩
+     have hh := ((h (P.page i j)).2.2 i).2 j
+-    rw [ite_eq_left rfl, sees_read (R.sig_typed i)] at hh
++    rw [if_pos rfl, sees_read (R.sig_typed i)] at hh
+     exact hh.2
+   · rintro ⟨hb, hh⟩ s
+--- a/OAI/NumberTheory/Beal/Sensor/PageCost.lean
++++ b/OAI/NumberTheory/Beal/Sensor/PageCost.lean
+@@ -32,9 +32,9 @@
+     simp only [h, ite_true]
+     rfl
+-  rw [ite_eq_right h, pageRead, bare, ite_eq_right h, TapList.read_zero, bot_sup_eq]
++  rw [if_neg h, pageRead, bare, if_neg h, TapList.read_zero, bot_sup_eq]
+   refine le_bot_iff.mp (Finset.sup_le fun i _ => Finset.sup_le fun j _ => ?_)
+   split
+   · refine Read.le_iff.mpr fun W x hx => (World.sees_read (R.sig_typed i)).mpr ⟨hx.assigns, ?_⟩
+-    simp only [sig, ite_eq_right h]
++    simp only [sig, if_neg h]
+     exact W.has_const _ _
+   · exact le_rfl
+--- a/OAI/NumberTheory/Beal/WindowPrice/Grid.lean
++++ b/OAI/NumberTheory/Beal/WindowPrice/Grid.lean
+@@ -110,5 +110,5 @@
+     refine (Finset.le_sup_of_le (Finset.mem_univ ⟨i,f⟩)
+       (Finset.le_sup_of_le (Finset.mem_univ j) ?_))
+-    rw [ite_eq_left (by rfl), slot, band_grid]
++    rw [if_pos (by rfl), slot, band_grid]
+     exact le_rfl
+ 
+--- a/OAI/NumberTheory/Beal/WindowPrice/Candidate.lean
++++ b/OAI/NumberTheory/Beal/WindowPrice/Candidate.lean
+@@ -88,5 +88,5 @@
+   lab := frozen Z v₀
+   ice := TestPrice.mean_transfer _ (fun _ => ScaledModel.testPrice_at _)
+-  warm v k hk := by rw [dite_eq_left hk]; exact TestPrice.mean_at _ (thermal_at Z v hk)
++  warm v k hk := by rw [dif_pos hk]; exact TestPrice.mean_at _ (thermal_at Z v hk)
+ 
+ variable {X : Type} [Finite X] [Nonempty X] {A : Env X} (t : Test K A)
+--- a/OAI/NumberTheory/Beal/PowerPrice/Torus.lean
++++ b/OAI/NumberTheory/Beal/PowerPrice/Torus.lean
+@@ -151,5 +151,5 @@
+   · intro d x k
+     rw [exp_sum]
+-    exact prod_le_prod₀ (fun _ _ => norm_nonneg _)
++    exact prod_le_prod (fun _ _ => norm_nonneg _)
+       (fun s _ => entry R σ hz d x s (k s) hb (hm s))
+   · simp_rw [expect_sum_comm]
+--- a/OAI/NumberTheory/Beal/NeutralSubstitution/LocalBoxes.lean
++++ b/OAI/NumberTheory/Beal/NeutralSubstitution/LocalBoxes.lean
+@@ -30,5 +30,5 @@
+     rw [light_iff_eventually, Place.eventually_iff_fin]
+     filter_upwards [S.finite_toSet.eventually_cofinite_notMem] with v hv
+-    exact ite_eq_right hv
++    exact if_neg hv
+   refine ⟨hl, ?_⟩
+   have hs : Function.HasFiniteSupport (fun v => v.weight * finitePart S f v) :=
+@@ -59,5 +59,5 @@
+     · by_cases hp : p ∈ P
+       · exact Finset.mem_image_of_mem _ hp
+-      · exact (h (ite_eq_right hp)).elim
++      · exact (h (if_neg hp)).elim
+   have hf : Function.HasFiniteSupport g := Finset.finite_toSet _ |>.subset hs
+   rw [show primePart P f = (fun v : Place K => g v.base) by funext v; cases v <;> rfl]
+@@ -65,5 +65,5 @@
+   rw [mean_place, Place.weighted_base K hf, finsum_eq_sum_of_support_subset _ hs,
+     Finset.sum_image (Option.some_injective _).injOn]
+-  exact Finset.sum_congr rfl fun _ hp => ite_eq_left hp
++  exact Finset.sum_congr rfl fun _ hp => if_pos hp
+ 
+ lemma finite_primes (P : Finset Nat.Primes) :
+--- a/OAI/NumberTheory/Beal/NeutralSubstitution/RowRealization.lean
++++ b/OAI/NumberTheory/Beal/NeutralSubstitution/RowRealization.lean
+@@ -100,8 +100,8 @@
+   split
+   · next hi =>
+-      rw [ite_eq_left hi] at hlog
++      rw [if_pos hi] at hlog
+       linarith [mul_le_mul_of_nonneg_right (show κ * D.lo ≤ r from hr.1) hw]
+   · next hi =>
+-      rw [ite_eq_right hi] at hlog
++      rw [if_neg hi] at hlog
+       linarith [mul_le_mul_of_nonneg_right (show r ≤ κ * D.hi from hr.2.le) hw]
+ 
+--- a/OAI/NumberTheory/Beal/NeutralSubstitution/Cooling.lean
++++ b/OAI/NumberTheory/Beal/NeutralSubstitution/Cooling.lean
+@@ -89,5 +89,5 @@
+   · intro v i hi
+     exact ⟨hA (D i) (le_trans (le_trans (le_max_left ..) (le_max_right ..)) (hD i)) v hi,
+-      ite_eq_left (show hit v from ⟨i, hi⟩)⟩
++      if_pos (show hit v from ⟨i, hi⟩)⟩
+   · intro V
+     calc
+@@ -102,5 +102,5 @@
+         · rename_i hv
+           obtain ⟨i, hi⟩ := hv
+-          exact le_trans (by rw [ite_eq_left hi])
++          exact le_trans (by rw [if_pos hi])
+             (Finset.single_le_sum (fun j _ => hpos j) (Finset.mem_univ i))
+         · exact Finset.sum_nonneg fun i _ => hpos i
+--- a/OAI/NumberTheory/Beal/PrimeEstimate/Right.lean
++++ b/OAI/NumberTheory/Beal/PrimeEstimate/Right.lean
+@@ -76,7 +76,6 @@
+   have he : F =ᶠ[nhds s] (fun z => (z-1)*riemannZeta z) :=
+     Eventually.mono ((isOpen_lt continuous_const continuous_re).mem_nhds hs) (fun _ h => F_eq h)
+-  have hL : logDeriv F s = logDeriv ((fun z => z-1) * riemannZeta) s := by
++  have hL : logDeriv F s = logDeriv (fun z => (z-1)*riemannZeta z) s := by
+     rw [logDeriv_apply,logDeriv_apply,he.deriv_eq,F_eq hs]
+-    rfl
+   rw [W,LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs,hL,
+     logDeriv_mul (f := fun z => z - 1) s (sub_one_ne hs) (riemannZeta_ne_zero_of_one_lt_re hs) (by fun_prop)
+--- a/OAI/NumberTheory/Beal/PrimeEstimate/Disk.lean
++++ b/OAI/NumberTheory/Beal/PrimeEstimate/Disk.lean
+@@ -137,5 +137,5 @@
+       have heq := logDeriv_mul (f := fun w => w-ρ) c hc₁ hc₂ (by fun_prop)
+         (hg.differentiableAt (ball_mem_nhds c hR))
+-      rw [show (fun w => w - ρ) * g = f from funext hprod] at heq
++      rw [show (fun w => (w - ρ) * g w) = f from funext hprod] at heq
+       rw [heq,add_re,logDeriv_apply,deriv_sub_const,deriv_id'']
+       exact add_le_add le_rfl hg'
+--- a/OAI/NumberTheory/Transcendence/Arith/Galois.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Galois.lean
+@@ -23,4 +23,5 @@
+ 
+ open IntermediateField Filter
++attribute [local instance high] IntermediateField.algebra'
+ open scoped Topology
+ 
+@@ -144,5 +145,5 @@
+ @[simp]
+ theorem qPart_bot : qPart ⊥ = ⊥ := by
+-  simpa using qPart_map ⊥
++  simpa only [IntermediateField.map_bot] using qPart_map ⊥
+ 
+ @[simp]
+@@ -269,5 +270,5 @@
+     rw [GK_map]
+     exact hLs
+-  exact ⟨_, inferInstance, IsGalois.of_algEquiv (L.equivMap qbar.val),
++  exact ⟨_, NumberField.of_ringEquiv _ _ (L.equivMap qbar.val).toRingEquiv, IsGalois.of_algEquiv (L.equivMap qbar.val),
+     (GK_le_iff _ _).mp (hex.trans Set.inter_subset_right), hex.trans Set.inter_subset_left⟩
+ 
+@@ -281,5 +282,5 @@
+     (InfiniteGalois.isOpen_iff_finite L).mp (by rw [he]; exact h)
+   have : NumberField L := NumberField.of_module_finite ℚ _
+-  exact ⟨L.map qbar.val, inferInstance, (GK_map L).trans he⟩
++  exact ⟨L.map qbar.val, NumberField.of_ringEquiv _ _ (L.equivMap qbar.val).toRingEquiv, (GK_map L).trans he⟩
+ 
+ theorem exists_galois_GK_subset' [NumberField K] {s : Set (GK K)} (hs : s ∈ 𝓝 1) :
+--- a/OAI/NumberTheory/Transcendence/Arith/Local/Adic.lean
++++ b/OAI/NumberTheory/Transcendence/Arith/Local/Adic.lean
+@@ -559,5 +559,5 @@
+     (hx : aeval x f = 0) (hu : aeval x f.derivative ≠ 0) :
+     ∃ y : R, f.eval y = 0 ∧ residue _ y = x :=
+-  ((HenselianLocalRing.TFAE R).out 1 2 rfl rfl).mp
++  ((HenselianLocalRing.TFAE R).out 0 1 rfl rfl).mp
+     (inferInstance : HenselianLocalRing R) f hf x hx hu
+ 
+--- a/OAI/NumberTheory/Beal/Jets/FontaineWitt.lean
++++ b/OAI/NumberTheory/Beal/Jets/FontaineWitt.lean
+@@ -174,5 +174,5 @@
+ lemma untilt_flat (x) (hx : ‖x‖ ≤ 1) :
+     ((flat p x).untilt : ℂ_[p]) = x := by
+-  rw [flat, dite_eq_left hx]
++  rw [flat, dif_pos hx]
+   exact congrArg Subtype.val (surj_untilt _).choose_spec
+ 
+--- a/OAI/NumberTheory/Transcendence/Shared/Smooth.lean
++++ b/OAI/NumberTheory/Transcendence/Shared/Smooth.lean
+@@ -144,5 +144,6 @@
+     have hall (z : S ⊗[R] integralClosure R R[X]) :
+         f (toIntegralClosure R S R[X] z) = 0 := by
+-      induction z using TensorProduct.inductionOn with
++      induction z with
++      | zero => simp
+       | add _ _ h₁ h₂ => simp [h₁, h₂]
+       | tmul a p =>
+--- a/OAI/NumberTheory/Beal/Jets/FontaineDual.lean
++++ b/OAI/NumberTheory/Beal/Jets/FontaineDual.lean
+@@ -179,5 +179,5 @@
+ 
+ lemma D_of {x} (hx : ‖x‖ ≤ 1) : snd (F.dual (F.bracket x)) = F.D x := by
+-  rw [D, jet, ite_eq_left hx]
++  rw [D, jet, if_pos hx]
+ 
+ @[simp] lemma D_zero : F.D 0 = 0 := by rw [← F.D_of (by simp)]; simp
+--- a/OAI/NumberTheory/Transcendence/AffineSol.lean
++++ b/OAI/NumberTheory/Transcendence/AffineSol.lean
+@@ -147,4 +147,5 @@
+     ext v
+     induction v with
++    | zero => simp
+     | add a b ha hb => rw [map_add, map_add, ha, hb]
+     | tmul s a =>
+@@ -161,4 +162,5 @@
+     refine (continuous_iff _).mpr fun v => ?_
+     induction v with
++    | zero => simp; exact continuous_const
+     | add a b ha hb => simp only [map_add]; exact ha.add hb
+     | tmul => simp only [extendTensor_tmul]; exact continuous_const.mul (continuous_apply _)
+--- a/OAI/NumberTheory/Transcendence/Curves/Cover/IsChange.lean
++++ b/OAI/NumberTheory/Transcendence/Curves/Cover/IsChange.lean
+@@ -205,4 +205,5 @@
+   obtain ⟨b,rfl⟩ := h.tensorEquiv.surjective b
+   induction b with
++  | zero => rw [map_zero]; simpa using smul 0 0
+   | add _ _ ha hb => rw [map_add]; exact add _ _ ha hb
+   | tmul => rw [h.tensorEquiv_tmul]; apply smul
+--- a/OAI/NumberTheory/Beal/Jets/PrismTensor.lean
++++ b/OAI/NumberTheory/Beal/Jets/PrismTensor.lean
+@@ -122,5 +122,6 @@
+ 
+ lemma norm_ev_le (s) (σ : Branch p K) (x) : ‖F.ev s σ x‖ ≤ 1 := by
+-  induction x using TensorProduct.inductionOn with
++  induction x using TensorProduct.induction_on with
++  | zero => simp
+   | tmul a b =>
+     change ‖F.atShift s a * σ b‖ ≤ 1
+--- a/OAI/NumberTheory/Beal/Jets/PrismSeparation.lean
++++ b/OAI/NumberTheory/Beal/Jets/PrismSeparation.lean
+@@ -3,6 +3,7 @@
+ public import OAI.NumberTheory.Beal.Jets.PrismTensor
+ public import Mathlib.NumberTheory.RamificationInertia.Galois
+-import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
+-import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Norm
++import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients
++import Mathlib.RingTheory.Ideal.Norm.AbsNorm
++import Mathlib.Order.Northcott
+ 
+ @[expose] public section
+--- a/OAI/NumberTheory/Beal/Jets/LateGhost.lean
++++ b/OAI/NumberTheory/Beal/Jets/LateGhost.lean
+@@ -65,5 +65,5 @@
+     ((p^n : ℕ) : W p n R) = 0 := by
+   ext j
+-  rw [Nat.cast_pow, slot_p_pow hp, slot_zero, ite_eq_right j.isLt.ne]
++  rw [Nat.cast_pow, slot_p_pow hp, slot_zero, if_neg j.isLt.ne]
+ 
+ private lemma ker_late (h : n ≤ m+1) :
+--- a/OAI/NumberTheory/Beal/JetBounds/Strip.lean
++++ b/OAI/NumberTheory/Beal/JetBounds/Strip.lean
+@@ -173,12 +173,12 @@
+       (hφ.measurable.min (measurable_const.div measurable_id')) measurable_const)
+     (fun r hr => by
+-      rw [ite_eq_left hr]
++      rw [if_pos hr]
+       exact le_min (hφ.le hr) (div_nonneg b.pos.le hr.le))
+-    (fun r hr => by rw [ite_eq_left hr]; exact min_le_left ..)
+-  low hr := by rw [ite_eq_left hr, ← le_div_iff₀' hr]; exact min_le_right ..
+-  off hr := ite_eq_right hr.not_gt
++    (fun r hr => by rw [if_pos hr]; exact min_le_left ..)
++  low hr := by rw [if_pos hr, ← le_div_iff₀' hr]; exact min_le_right ..
++  off hr := if_neg hr.not_gt
+ 
+ theorem clip_apply {φ : ℝ → ℝ} {hφ : Window 0 φ} (hr : 0 < r) :
+-    clip b φ hφ r = min (φ r) (b.energy / r) := ite_eq_left hr
++    clip b φ hφ r = min (φ r) (b.energy / r) := if_pos hr
+ 
+ theorem clip_of_low {φ : ℝ → ℝ} {hφ : Window 0 φ} (hr : 0 < r)
+--- a/OAI/NumberTheory/Beal/Jets/Lower.lean
++++ b/OAI/NumberTheory/Beal/Jets/Lower.lean
+@@ -49,5 +49,5 @@
+     Tracks (G s I) := by
+   unfold ghost
+-  simp only [dite_eq_left hs]
++  simp only [dif_pos hs]
+   exact ((high Z hκ b hs).tracks I).pull _
+ 
+@@ -56,5 +56,5 @@
+   refine BProbe.le_iff.mpr fun W x hx => ?_
+   obtain ⟨ht,hb⟩ := has_main.mp hx
+-  rw [ghost, dite_eq_left hs, BProbe.has_pull]
++  rw [ghost, dif_pos hs, BProbe.has_pull]
+   let τ := (reindex v).symm s.2
+   refine ⟨ht, (World.has_sum (d := Finset.univ) (fun i _ =>
+@@ -71,5 +71,5 @@
+     (I : Sector) (g : Strip b) :
+     (G s I g).pull (C.act (P.eta s)) = ⊥ := by
+-  rw [ghost, dite_eq_left hs, BProbe.pull_pull]
++  rw [ghost, dif_pos hs, BProbe.pull_pull]
+   let τ := (reindex v).symm s.2
+   have he : emb v τ = s.2 := (reindex v).apply_symm_apply _
+@@ -103,9 +103,9 @@
+   interp_ghost hs I := (ghost_tracks hs I).curved
+   cap_ghost_le hs I g := by
+-    rw [ghost, dite_eq_left hs]
++    rw [ghost, dif_pos hs]
+     apply (BProbe.cap_pull_le ..).trans
+     simp [Project.cap]
+   le_cap_ghost hs I _ _ _ hD hg _ := by
+-    rw [ghost, dite_eq_left hs]
++    rw [ghost, dif_pos hs]
+     exact le_cap_high Z hκ b hs I hD hg _
+ 
+@@ -119,5 +119,5 @@
+   have ay : W.At 0 y := ha.map (fun _ => (τ⁻¹ • ·))
+   have em : (reindex v).symm (emb v τ) = τ := (reindex v).symm_apply_apply τ
+-  rw [ghost, dite_eq_left (show (n, emb v τ).1 ≤ b.shifts from hn), em, BProbe.raw_pull,
++  rw [ghost, dif_pos (show (n, emb v τ).1 ≤ b.shifts from hn), em, BProbe.raw_pull,
+       ← Probe.pull_focus _ _ _ c.le, World.has_pull,
+       and_iff_right (World.has_tap.mpr ⟨ht.map l, ha.map l⟩)]
+--- a/OAI/NumberTheory/Beal/JetBounds/Aligned.lean
++++ b/OAI/NumberTheory/Beal/JetBounds/Aligned.lean
+@@ -106,5 +106,5 @@
+     ← Finset.sum_add_distrib]
+   refine Finset.sum_congr rfl fun i hi => ?_
+-  rw [Finset.filter_insert, ite_eq_left (h i hi), Finset.sum_insert
++  rw [Finset.filter_insert, if_pos (h i hi), Finset.sum_insert
+     (fun hm => hx (Finset.mem_filter.mp hm).1), add_comm]
+ 
+--- a/OAI/NumberTheory/Beal/Calibration/MoveCosts.lean
++++ b/OAI/NumberTheory/Beal/Calibration/MoveCosts.lean
+@@ -79,5 +79,5 @@
+   let M := LDL.lowerInv ha
+   have hd : (∏ x, M x x) ≠ 0 := by
+-    rw [← M.det_of_isLowerTriangular (fun _ _ h => LDL.isLowerTriangular_lowerInv ha h)]
++    rw [← M.det_of_isLowerTriangular (fun _ _ h => LDL.lowerInv_triangular ha h)]
+     exact (isUnit_iff_isUnit_det M |>.mp (isUnit_of_invertible M)).ne_zero
+   let D := diagonal fun x => (M x x)⁻¹
+@@ -86,5 +86,5 @@
+     rw [diagonal_mul, inv_mul_cancel₀ (Finset.prod_ne_zero_iff.mp hd x (Finset.mem_univ _))]
+   · intro x y h
+-    rw [diagonal_mul, show M x y = 0 from LDL.isLowerTriangular_lowerInv ha h, mul_zero]
++    rw [diagonal_mul, show M x y = 0 from LDL.lowerInv_triangular ha h, mul_zero]
+   · intro x y h
+     rw [Matrix.mul_assoc, gram_mul, gram_mul, ← LDL.diag_eq_lowerInv_conj]
+--- a/OAI/NumberTheory/Beal/SectorTap/SweepBasis.lean
++++ b/OAI/NumberTheory/Beal/SectorTap/SweepBasis.lean
+@@ -34,7 +34,7 @@
+     -- Conversion as in Mathlib.NumberTheory.NumberField.House
+     have h := house.basis_repr_norm_le_const_mul_house K
+-    simp only [Basis.repr_reindex, Finsupp.equivMapDomain_apply, Equiv.symm_symm, integralBasis_repr_apply,
++    simp only [Basis.repr_reindex, Finsupp.mapDomain_equiv_apply, integralBasis_repr_apply,
+       eq_intCast, Rat.cast_intCast, Complex.norm_intCast] at h
+-    simp only [b, Basis.equivFun_apply, Basis.repr_reindex, Finsupp.equivMapDomain_apply, Equiv.symm_symm]
++    simp only [b, Basis.equivFun_apply, Basis.repr_reindex, Finsupp.mapDomain_equiv_apply]
+     exact ⟨_,h⟩
+   filter_upwards [tendsto_exp_atTop.eventually (eventually_ge_atTop c),
+--- a/OAI/NumberTheory/Beal/Segre/Coefficients.lean
++++ b/OAI/NumberTheory/Beal/Segre/Coefficients.lean
+@@ -24,5 +24,5 @@
+     coeff x k = 0 :=
+   Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ =>
+-    ite_eq_right (by omega)
++    if_neg (by omega)
+ 
+ end OAI.NumberTheory.Beal.Segre
+--- a/OAI/NumberTheory/Beal/Width/Shape.lean
++++ b/OAI/NumberTheory/Beal/Width/Shape.lean
+@@ -36,5 +36,5 @@
+   simp only [ker.eq_def z, mul_sub, mul_one, Finset.expect_sub_distrib, expect_ker, sub_zero,
+     mul_ite, mul_zero]
+-  rw [Fintype.expect_eq_sum_div_card, Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _),
++  rw [Fintype.expect_eq_sum_div_card, Finset.sum_ite_eq, if_pos (Finset.mem_univ _),
+     mul_div_cancel_right₀ _ (by positivity)]
+ 
+@@ -202,5 +202,5 @@
+     _ ≤ r ^ eK := by
+       rw [Algebra.norm_eq_prod_embeddings, norm_prod]
+-      refine (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun σ _ => h σ.toRingHom)).trans_eq ?_
++      refine (Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun σ _ => h σ.toRingHom)).trans_eq ?_
+       rw [Finset.prod_const, Finset.card_univ, AlgHom.card]
+     _ < (exp (start v) ^ 2) ^ eK :=
+@@ -372,8 +372,8 @@
+     unfold miss
+     by_cases hy : y ∈ Set.range p
+-    · rw [ite_eq_left hy, mul_zero, add_zero, one_mul]
++    · rw [if_pos hy, mul_zero, add_zero, one_mul]
+       obtain ⟨x, rfl⟩ := hy
+       exact ⟨s.vec x, rfl, fun i σ => (s.small x i σ).trans (by linarith only [hC]), s.bound x⟩
+-    · rw [ite_eq_right hy]
++    · rw [if_neg hy]
+       have hl : L⁻¹ < 1 / 2 := by rw [← one_div]; exact one_div_lt_one_div_of_lt two_pos hL
+       obtain ⟨a, b, rfl⟩ := exists_pair (hm.trans_lt hl) y
+--- a/OAI/NumberTheory/Beal/Width/Low.lean
++++ b/OAI/NumberTheory/Beal/Width/Low.lean
+@@ -37,5 +37,5 @@
+     exact Nat.pos_of_ne_zero fun he => h (by rw [he, pow_zero])
+   · have h := Ideal.finprod_heightOneSpectrum_factorization hI
+-    rw [finprod_def, dite_eq_left (Ideal.hasFiniteMulSupport hI), ← Finset.prod_attach] at h
++    rw [finprod_def, dif_pos (Ideal.hasFiniteMulSupport hI), ← Finset.prod_attach] at h
+     exact h.symm
+ 
+--- a/OAI/NumberTheory/Beal/Width/Algebra.lean
++++ b/OAI/NumberTheory/Beal/Width/Algebra.lean
+@@ -174,5 +174,5 @@
+       P.L.insertLast i (r / P.q) (z i a * w i b) := by
+   obtain ⟨c, hc, ht⟩ := P.twist_slot r a.val b.val
+-  rw [contrib, deg, deg, term, term, ht, ite_eq_left (by rw [h])]
++  rw [contrib, deg, deg, term, term, ht, if_pos (by rw [h])]
+   conv_rhs =>
+     rw [← P.L.red_rep i (z i a), ← P.L.red_rep i (w i b), ← map_mul, Low.insertLast_red]
+@@ -228,5 +228,5 @@
+   split
+   · rename_i h
+-    rw [ite_eq_right (by omega), sub_zero, P.contrib_head _ _ _ _ _ _ _ _ h]
++    rw [if_neg (by omega), sub_zero, P.contrib_head _ _ _ _ _ _ _ _ h]
+   rw [map_zero]
+   split
+--- a/OAI/NumberTheory/Beal/Segre/Mesh.lean
++++ b/OAI/NumberTheory/Beal/Segre/Mesh.lean
+@@ -149,5 +149,5 @@
+             refine le_trans ?_ (Finset.single_le_sum (fun i _ => hn i hr) (Finset.mem_univ j))
+             unfold p
+-            rw [indicator_of_mem hr', load, ite_eq_left hj, ← div_eq_mul_inv]
++            rw [indicator_of_mem hr', load, if_pos hj, ← div_eq_mul_inv]
+             exact (le_div_iff₀ hr).mpr hc
+           · rw [indicator_of_notMem hr']
+--- a/OAI/NumberTheory/Beal/Segre/Grid.lean
++++ b/OAI/NumberTheory/Beal/Segre/Grid.lean
+@@ -167,5 +167,5 @@
+   have hp : G.paid j := by
+     by_contra hp
+-    rw [bonus, ite_eq_right hp] at hb
++    rw [bonus, if_neg hp] at hb
+     exact hb.not_ge (add_nonneg h₁' h₂')
+   obtain ⟨lo₁,hi₁⟩ := abs_lt.mp
+@@ -178,5 +178,5 @@
+   · exact abs_le.mpr ⟨by linarith only [lo₁,hi₂], by linarith only [lo₂,hi₁]⟩
+   · change 2 * G.bonus j ≤ r*t
+-    rw [bonus, ite_eq_left hp, mul_left_comm, mul_comm r]
++    rw [bonus, if_pos hp, mul_left_comm, mul_comm r]
+     exact mul_le_mul_of_nonneg_left (by linarith only [lo₁,lo₂,he]) G.ht
+ 
+@@ -212,5 +212,5 @@
+   refine ⟨j,hj,?_⟩
+   change _ ≤ G.bonus j
+-  rw [bonus, ite_eq_left hp, mul_assoc]
++  rw [bonus, if_pos hp, mul_assoc]
+   apply mul_le_mul_of_nonneg_left _ G.ht
+   have h : 4*d ≤ 8*d/D.lo*r := by
+--- a/OAI/NumberTheory/Beal/Segre/Labels.lean
++++ b/OAI/NumberTheory/Beal/Segre/Labels.lean
+@@ -64,5 +64,5 @@
+   change L.av ((z : B) * z' - 1) < 1 at h
+   have he : L.av z * L.av z' = 1 := by
+-    simpa using L.ultra.add_eq_right_of_lt (AbsoluteValue.map_neg _) (h.trans_eq (map_one L.av).symm)
++    simpa using L.ultra.add_eq_right_of_lt (h.trans_eq (map_one L.av).symm)
+   refine le_antisymm (L.av_le_one z.prop) ?_
+   exact he.ge.trans (mul_le_of_le_one_right (L.av.nonneg _) (L.av_le_one z'.prop))
+--- a/OAI/NumberTheory/Beal/Cyclic/BridgeStability.lean
++++ b/OAI/NumberTheory/Beal/Cyclic/BridgeStability.lean
+@@ -105,5 +105,5 @@
+     rw [Flag.cross, hu, hu, mul_assoc, mul_assoc, ← mul_sub, Flag.cross]
+   have hx : v.abv (A.cross y) ≤ v.abv (B.cross y) := by
+-    have hc (i) : v.abv (a i) ≤ 1 := (v.isNonarchimedean.apply_intCast_le_one (map_zero_le v.abv 1) (map_one v.abv) v.abv.map_neg)
++    have hc (i) : v.abv (a i) ≤ 1 := (v.isNonarchimedean.apply_intCast_le_one)
+     rw [he, map_mul]
+     exact mul_le_of_le_one_left (v.abv.nonneg _)
+@@ -163,5 +163,5 @@
+     have hd := depth_nonneg (F w) (h.cross w hp) v
+     by_cases hv : v ∈ S
+-    · simp only [f, ite_eq_left hv.1]
++    · simp only [f, if_pos hv.1]
+       refine (h.credible v).bound_w.trans ?_
+       have := (F v).c_nonneg
+--- a/OAI/NumberTheory/Beal/Cyclic/PrimeSum.lean
++++ b/OAI/NumberTheory/Beal/Cyclic/PrimeSum.lean
+@@ -76,5 +76,5 @@
+     intro q h
+     by_contra e
+-    exact h (ite_eq_right (ne q (by simpa using e)))
++    exact h (if_neg (ne q (by simpa using e)))
+   · rw [primeSum, finsum_eq_single _ r]
+     · simp [r]
+--- a/OAI/NumberTheory/Beal/Numerics/Raw.lean
++++ b/OAI/NumberTheory/Beal/Numerics/Raw.lean
+@@ -119,5 +119,5 @@
+       rw [abs_of_nonpos hn, (Nat.not_odd_iff_even.mp hk).neg_pow]
+   · have hn : 0 ≤ (a.n : ℝ) := by exact_mod_cast not_lt.mp h
+-    rw [ite_eq_right (fun hh => h hh.1)]
++    rw [if_neg (fun hh => h hh.1)]
+     push_cast
+     rw [abs_of_nonneg hn]

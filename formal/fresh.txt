@@ -1,0 +1,6 @@
+Lean 4.35.0-rc2, 20 December 2026
+Proof.lean SHA256 3567c112e5998ab14de3afcd8ea55a28a6c08a669edd56adfe3a0388bc42d94b
+Command: leanchecker --fresh --verbose Proof
+replaying Proof with --fresh
+994.48s 4399672 KiB
+Exit status 0. Full fresh replay accepted.

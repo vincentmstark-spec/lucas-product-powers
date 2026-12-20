@@ -1,0 +1,16 @@
+{
+  "file": "proofs/mo-485037.lean",
+  "type": "proof",
+  "problem": "mo-485037",
+  "ok": false,
+  "kind": "open",
+  "polarity": "proof",
+  "theorem": "OMA.solution",
+  "imports": "OMAStatements.S_mo_485037",
+  "errors": [
+    "only Mathlib imports may follow the first import: 'import LucasSpectralLibrary'"
+  ],
+  "target": "type_of% @OMA.S_mo_485037.main",
+  "decl": "OMA.S_mo_485037.main",
+  "prerequisite": "statements/mo-485037.lean"
+}

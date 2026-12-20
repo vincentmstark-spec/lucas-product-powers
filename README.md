@@ -16,9 +16,15 @@ For the Lucas sequence beginning with 2, 1, the paper proves that the only perfe
 
 The contribution of this paper concerns arbitrary pairs of Lucas indices at **odd prime exponents**. A valuation argument for shared primes forces most of the logarithm of the larger term to come from prime factors of multiplicity at least three. The spectral inequality gives a smaller upper bound.
 
+## Exact index pairs and the Left to Solve statement
+
+The [Lean 4.33.1 supplement](lts/README.md) proves the exact [Left to Solve target](https://lefttosolve.com/p/mo-485037) on its pinned Lean and Mathlib revisions. It also verifies that the displayed index pairs are the only pairs, and that $(3,6)$ is the only Fibonacci pair for $2<m<n$. The [combined proof](lts/Combined.lean) includes the proof of the prime-divisor estimate, the finite calculation and the reduction. [Verification log](lts/verification.txt) · [Instructions](lts/README.md#reproduction)
+
+The complete argument uses OpenAI's spectral library. The local Left to Solve checker accepts the [Mathlib-only reduction](lts/Reduction.lean). The full proof requires an extra import outside that checker's current rules. The release documents the mathematics and Lean verification. Official status is tracked by the registry.
+
 ## Complete Lean verification
 
-[Proof.lean](formal/Proof.lean) proves **both** classifications from the original question. It includes the square cases, both finite computations, all large indices, and witnesses for all four values. [Verification instructions and proof guide](formal/README.md) · [Build and replay log](formal/verification.txt)
+[Proof.lean](formal/Proof.lean) proves **both** classifications from the original question. It includes the square cases, both finite computations, all large indices, and witnesses for all four values. [Verification instructions and proof guide](formal/README.md) · [Build and replay log](formal/verification.txt) · [Fresh replay of the proof and all imports](formal/fresh.txt)
 
 The December 20 v1.0.0 preprint is preserved as originally released. This subsequent formal supplement fills in the results the paper cites and verifies the finite cases within Lean. Its final theorem is `OMA.S_mo_485037.main`. Its only axiom dependencies are `propext`, `Classical.choice`, and `Quot.sound`. The [Left to Solve statement](https://lefttosolve.com/p/mo-485037) is a pair of equalities of sets of product values.
 

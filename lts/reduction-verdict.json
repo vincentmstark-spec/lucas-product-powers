@@ -1,0 +1,22 @@
+{
+  "file": "reductions/mo-485037.R2.lean",
+  "type": "reduction",
+  "problem": "mo-485037.R2",
+  "hypotheses": [
+    "∀ n : ℕ, 1100 ≤ n → ∀ x : ℕ, x = Nat.fib n ∨ x = lucas n →\n    ∀ t : ℕ, 0 < t → t ≤ n^2 →\n      ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧ ¬ p ∣ t ∧\n        0 < padicValNat p x ∧ padicValNat p x ≤ 2",
+    "(∀ m n b q : ℕ, 2 < m → m < n → n ≤ 1100 → q.Prime →\n    Nat.fib m * Nat.fib n = b^q → Nat.fib m * Nat.fib n = 2^4) ∧\n  (∀ m n b q : ℕ, m < n → n ≤ 1100 → q.Prime →\n    lucas m * lucas n = b^q →\n    lucas m * lucas n = 2^3 ∨ lucas m * lucas n = 6^2 ∨ lucas m * lucas n = 2^2)"
+  ],
+  "module": "OMAReductions.R_mo_485037_R2",
+  "ok": true,
+  "kind": "open",
+  "polarity": "proof",
+  "theorem": "OMA.R_mo_485037_R2.main",
+  "imports": "OMAStatements.S_mo_485037",
+  "errors": [],
+  "target": "type_of% @OMA.S_mo_485037.main",
+  "decl": "OMA.S_mo_485037.main",
+  "prerequisite": "statements/mo-485037.lean",
+  "verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "log": "OMA guard: ok\nOMA_AUDIT_77ef6b073341b4858d1cef0042b81a1a\n'OMA.R_mo_485037_R2.main' depends on axioms: [propext, Classical.choice, Quot.sound]"
+}
